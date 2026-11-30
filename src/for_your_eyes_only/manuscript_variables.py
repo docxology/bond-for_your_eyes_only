@@ -1,6 +1,6 @@
 """Manuscript variable hydration for the ATAC mission package.
 
-Every ``{{TOKEN}}`` in ``manuscript/[0-9]*.md`` resolves through
+Every ``{{TOKEN}}`` in ``docs/manuscript/[0-9]*.md`` resolves through
 :func:`generate_variables`. Metrics are never hand-authored in prose — they
 flow through this module so the manuscript cannot drift from the code or from
 the computed mission outputs.
@@ -37,7 +37,7 @@ __all__ = [
 SOURCE_DATE_EPOCH = "SOURCE_DATE_EPOCH"
 
 PACKAGE_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_CONFIG_PATH = PACKAGE_ROOT / "manuscript" / "config.yaml"
+DEFAULT_CONFIG_PATH = PACKAGE_ROOT / "docs/manuscript/config.yaml"
 
 # --------------------------------------------------------------------------- #
 # Domain-computed metrics (single source of truth for all result tokens)
@@ -114,7 +114,7 @@ METRIC_TOKENS: tuple[str, ...] = tuple(sorted(_compute_mission_metrics()))
 
 
 def load_manuscript_config(config_path: str | Path | None = None) -> dict[str, Any]:
-    """Load and validate ``manuscript/config.yaml`` (or an explicit path)."""
+    """Load and validate ``docs/manuscript/config.yaml`` (or an explicit path)."""
     path = Path(config_path) if config_path is not None else DEFAULT_CONFIG_PATH
     if not path.is_file():
         raise FileNotFoundError(f"manuscript config not found: {path}")
@@ -168,7 +168,7 @@ def generate_variables(
     """Compute the ``{{TOKEN}}`` → value mapping for the manuscript.
 
     Args:
-        config_path: Override for ``manuscript/config.yaml``.
+        config_path: Override for ``docs/manuscript/config.yaml``.
         require_outputs: When True (default), fail if the domain modules cannot
             produce live results (metrics fall back to "N/A" only in draft).
         now: Override for the build stamp. ``None`` (default) resolves it
@@ -226,8 +226,16 @@ def resolve_manuscript_tree(
     legitimately illustrate ``{{TOKEN}}`` syntax.
     """
     token_re = re.compile(r"\{\{[A-Z0-9_]+\}\}")
-    manuscript_dir = Path(manuscript_dir) if manuscript_dir is not None else PACKAGE_ROOT / "manuscript"
-    output_dir = Path(output_dir) if output_dir is not None else PACKAGE_ROOT / "output" / "manuscript"
+    manuscript_dir = (
+        Path(manuscript_dir)
+        if manuscript_dir is not None
+        else PACKAGE_ROOT / "docs/manuscript"
+    )
+    output_dir = (
+        Path(output_dir)
+        if output_dir is not None
+        else PACKAGE_ROOT / "output" / "manuscript"
+    )
     resolved: list[str] = []
     for source in sorted(manuscript_dir.glob("[0-9][0-9]_*.md")):
         text = source.read_text(encoding="utf-8")

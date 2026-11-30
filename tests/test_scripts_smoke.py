@@ -140,7 +140,7 @@ def test_no_wall_clock_value_reaches_a_persisted_artifact(tmp_path):
 
     from for_your_eyes_only import manuscript_variables as mv
 
-    config = mv.load_manuscript_config(PACKAGE_ROOT / "manuscript" / "config.yaml")
+    config = mv.load_manuscript_config(PACKAGE_ROOT / "docs/manuscript/config.yaml")
     declared = str(config["paper"]["date"])
     today = _dt.datetime.now(_dt.timezone.utc).date().isoformat()
     if today == declared:

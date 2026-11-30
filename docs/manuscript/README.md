@@ -1,4 +1,4 @@
-# Manuscript (`manuscript/` in the for_your_eyes_only package root)
+# Manuscript (`docs/manuscript/` in the for_your_eyes_only package root)
 
 This directory holds the ATAC mission manuscript. Numbered prose sections
 (`NN_*.md`) may contain `{{TOKEN}}` placeholders resolved by

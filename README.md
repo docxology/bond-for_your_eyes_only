@@ -149,20 +149,22 @@ than a patched dependency. See [`docs/testing_philosophy.md`](docs/testing_philo
 src/for_your_eyes_only/   six pure domain modules + mission adapter + figures + tokens
 scripts/                  thin per-phase CLIs (brief/recon/plan/execute/debrief) + tools
 tests/                    real-data, mock-free suite
-manuscript/               config + tokenised prose sections + references
+docs/manuscript/               config + tokenised prose sections + references
 docs/                     architecture, agent rules, operational instructions, test doctrine
 output/                   regenerable artifacts (figures, resolved manuscript) — gitignored
 ```
 
 ## Documentation
 
+
+[Documentation index](docs/README.md).
 | Read | For |
 |---|---|
 | [`docs/architecture.md`](docs/architecture.md) | Module-by-module internals and how the layers compose |
 | [`docs/agent_instructions.md`](docs/agent_instructions.md) | Commands and task recipes |
 | [`docs/AGENTS.md`](docs/AGENTS.md) | Rules and invariants for changing this package |
 | [`docs/testing_philosophy.md`](docs/testing_philosophy.md) | What counts as a test here |
-| [`manuscript/`](manuscript/) | The scientific report on the ATAC mission |
+| [`docs/manuscript/`](docs/manuscript/) | The scientific report on the ATAC mission |
 | [`TODO.md`](TODO.md) | Remaining work and unbound integration points |
 
 ## Protocol integration

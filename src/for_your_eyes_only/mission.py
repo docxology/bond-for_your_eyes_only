@@ -79,7 +79,7 @@ __all__ = [
 
 #: Mission identity for this film.
 ATAC_MISSION = "ATAC"
-#: Filename-relevant slug for manuscript/provenance identity.
+#: Filename-relevant slug for docs/manuscript/provenance identity.
 SLUG = "for_your_eyes_only"
 
 _PACKAGE_VERSION = "0.1.0"

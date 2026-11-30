@@ -133,7 +133,7 @@ than aspirational — during this pass it caught a literal token in a sentence
 *about* tokens.
 
 `tests/test_config_consistency.py` pins each value declared in
-`manuscript/config.yaml`'s `mission:` block to the constant the mission
+`docs/manuscript/config.yaml`'s `mission:` block to the constant the mission
 actually executes with. The block had previously drifted into declaring an
 escrow key of 4242 that no code path read; the pin makes that class of decay a
 test failure.
