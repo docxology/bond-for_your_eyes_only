@@ -45,7 +45,7 @@ worktree resolves locally with no sibling checkout.
 - **Keep the erasure test exhaustive.** The decoder's generality is the feature; the combination
   enumeration is what makes the any-`k` claim real.
 - **New public functions go in `__all__`**, which is hand-maintained in `src/`.
-- **A constant change moves its mirrors.** `manuscript/config.yaml`'s `mission:` block is pinned to the
+- **A constant change moves its mirrors.** `docs/manuscript/config.yaml`'s `mission:` block is pinned to the
   `mission.py` constants by `test_config_consistency.py` — change one and change the other.
 
 ## What is absent here

@@ -79,7 +79,7 @@ def test_load_manuscript_config_missing_raises(tmp_path):
 def test_all_prose_tokens_are_generated():
     """Every {{TOKEN}} in prose sections must exist in generate_variables()."""
     variables = mv.generate_variables(require_outputs=True)
-    prose_tokens = _all_prose_tokens(PACKAGE_ROOT / "manuscript")
+    prose_tokens = _all_prose_tokens(PACKAGE_ROOT / "docs/manuscript")
     assert prose_tokens, "no tokens found in manuscript sections"
     missing = prose_tokens - set(variables.keys())
     assert not missing, f"prose tokens missing from generate_variables(): {sorted(missing)}"
@@ -89,9 +89,11 @@ def test_resolve_manuscript_tree_substitutes_all(tmp_path):
     """Resolving the tree leaves no raw {{TOKEN}} and writes every section."""
     variables = mv.generate_variables(require_outputs=True)
     out_dir, names = mv.resolve_manuscript_tree(
-        variables, manuscript_dir=PACKAGE_ROOT / "manuscript", output_dir=tmp_path / "manuscript"
+        variables,
+        manuscript_dir=PACKAGE_ROOT / "docs/manuscript",
+        output_dir=tmp_path / "docs/manuscript",
     )
-    assert out_dir == tmp_path / "manuscript"
+    assert out_dir == tmp_path / "docs/manuscript"
     assert names
     for name in names:
         text = (out_dir / name).read_text(encoding="utf-8")

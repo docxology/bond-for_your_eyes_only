@@ -21,7 +21,7 @@ Token names are `[A-Z0-9_]+` between double braces. There are three families:
 | Prefix | Source | Examples |
 |---|---|---|
 | `RESULT_*` | computed live from `mission.canonical_mission()` | `RESULT_ROUTE`, `RESULT_FIRE_LEAD_DEG`, `RESULT_LINK_MARGIN_DB` |
-| `BOND_*` / `CONFIG_*` | `manuscript/config.yaml` metadata | `BOND_TITLE`, `BOND_CODENAME`, `CONFIG_KEYWORDS` |
+| `BOND_*` / `CONFIG_*` | `docs/manuscript/config.yaml` metadata | `BOND_TITLE`, `BOND_CODENAME`, `CONFIG_KEYWORDS` |
 | environment | the render environment | `PYTHON_VERSION`, `SOURCE_DATE` |
 
 **The rule: never type a number.** If a value is not yet a token, add it to
