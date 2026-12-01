@@ -56,7 +56,7 @@ uv run python scripts/z_generate_manuscript_variables.py   # tokens + resolved m
 | `src/for_your_eyes_only/figures.py` | Deterministic matplotlib rendering (`Agg` backend) |
 | `src/for_your_eyes_only/manuscript_variables.py` | Token hydration; `METRIC_TOKENS` derived, never hand-listed |
 | `scripts/` | Thin orchestrators — argument handling, imports, output formatting; no business logic |
-| `manuscript/` | Tokenised prose; metrics injected from code, never hand-authored |
+| `docs/manuscript/` | Tokenised prose; metrics injected from code, never hand-authored |
 
 ## Hard guardrails
 
@@ -85,7 +85,7 @@ uv run python scripts/z_generate_manuscript_variables.py   # tokens + resolved m
   compared, not stapled to `True`, because `00_preflight.py` reads it as a
   pass/fail verdict. Before adding a boolean, ask what input would make it
   False; if there is no answer, it is not a check.
-- **`manuscript/config.yaml`'s `mission:` block is a mirror, not an input.** It
+- **`docs/manuscript/config.yaml`'s `mission:` block is a mirror, not an input.** It
   is pinned to the `mission.py` constants by `tests/test_config_consistency.py`.
   Change a constant, change the block. Never add a value nothing reads.
 - **The erasure decoder's generality is the feature.** `recover_erasure` takes
@@ -122,4 +122,4 @@ that passed.
 - `src/for_your_eyes_only/targeting.py` — fire-control intercept solution.
 - `src/for_your_eyes_only/acoustic_link.py` — underwater acoustic link budget.
 - `src/for_your_eyes_only/mission.py` — frozen-protocol provider, gadgets, canonical scenario.
-- `manuscript/config.yaml` — paper metadata plus the checked mission mirror.
+- `docs/manuscript/config.yaml` — paper metadata plus the checked mission mirror.
