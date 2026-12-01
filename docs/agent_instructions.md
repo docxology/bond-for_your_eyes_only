@@ -109,7 +109,7 @@ updates itself. You do not maintain a second list.
 ### Changing a mission constant
 
 Mission constants live in `mission.py` and are mirrored in
-`manuscript/config.yaml`. Change both. `tests/test_config_consistency.py` fails
+`docs/manuscript/config.yaml`. Change both. `tests/test_config_consistency.py` fails
 if you change only one — that is the point of it.
 
 ### Investigating a failure

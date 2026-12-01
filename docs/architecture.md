@@ -178,7 +178,7 @@ may invoke.
 **3. Mission constants** — `MISSION_SEED`, `ESCROW_THRESHOLD`, `ESCROW_SHARES`,
 `CUSTODIANS`, `RECOVERY_DATA_SYMBOLS`, `RECOVERY_CODE_SYMBOLS`, `ROUTE_ORIGIN`,
 `ROUTE_DESTINATION`, `ROUTE_RISK_WEIGHT`, `ATAC_LINK`, `ATAC_LINK_RANGE_M`.
-These are public because `manuscript/config.yaml` mirrors them and
+These are public because `docs/manuscript/config.yaml` mirrors them and
 `tests/test_config_consistency.py` pins the two together.
 
 `bond-cli`, the coordinator's reconcile step, and the orchestrator all consume
@@ -192,7 +192,7 @@ change these shapes.**
                     /              \
     MissionProvider.execute()    manuscript_variables._compute_mission_metrics()
             |                              |
-     outcome.results               {{TOKEN}} values in manuscript/
+     outcome.results               {{TOKEN}} values in docs/manuscript/
 ```
 
 `CanonicalMission` is a frozen dataclass holding the typed domain objects for
@@ -214,7 +214,7 @@ imports `ATAC_LINK` and `ATAC_LINK_RANGE_M` from `mission` so the figures show
 the same configuration the mission runs.
 
 **`manuscript_variables.py`** hydrates every `{TOKEN}` used in
-`manuscript/NN_*.md`. `METRIC_TOKENS` is *derived* from a canonical run rather
+`docs/manuscript/NN_*.md`. `METRIC_TOKENS` is *derived* from a canonical run rather
 than hand-listed, so the draft-mode `N/A` fallback cannot drift out of step
 with the live metric set. `generate_variables` takes an injectable
 `metrics_provider` — a real seam that lets tests drive the strict-versus-draft

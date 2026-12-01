@@ -11,7 +11,7 @@ way*. It is distinct from the two neighbouring bodies of writing:
 | Where | Audience | Contains |
 |---|---|---|
 | `../README.md` | someone meeting the package | what it is, module list, how to run it |
-| `../manuscript/` | a reader of the scientific report | the ATAC mission mathematics and its computed results |
+| `manuscript/` | a reader of the scientific report | the ATAC mission mathematics and its computed results |
 | **`docs/` (here)** | a developer or agent changing the code | architecture, working rules, testing doctrine |
 
 ## Contents

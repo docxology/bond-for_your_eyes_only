@@ -20,7 +20,7 @@ from pathlib import Path
 import pytest
 
 PACKAGE_ROOT = Path(__file__).resolve().parents[1]
-MANUSCRIPT = PACKAGE_ROOT / "manuscript"
+MANUSCRIPT = PACKAGE_ROOT / "docs/manuscript"
 
 _BIB_KEY_RE = re.compile(r"^@\w+\{([^,]+),", re.MULTILINE)
 _CITE_RE = re.compile(r"\[@([^\]]+)\]")
@@ -80,7 +80,7 @@ def test_no_brace_style_figure_references():
 
     Scanned in the guides as well as the sections: the brace form was not a
     typo in §3, it was what `SYNTAX.md` told authors to write, while
-    `manuscript/README.md` documented the correct bracket form. Leaving the
+    `docs/manuscript/README.md` documented the correct bracket form. Leaving the
     guide unscanned would let the source of the defect re-seed it.
     """
     scanned = [*_sections(), MANUSCRIPT / "SYNTAX.md", MANUSCRIPT / "README.md"]

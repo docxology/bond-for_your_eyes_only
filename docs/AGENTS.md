@@ -76,7 +76,7 @@ verdict. Any new boolean the preflight or the manuscript consumes must be
 derived the same way. Before adding one, ask: *what input would make this
 False?* If there is no answer, it is not a check.
 
-**`manuscript/config.yaml`'s `mission:` block is a mirror, not an input.** No
+**`docs/manuscript/config.yaml`'s `mission:` block is a mirror, not an input.** No
 manuscript number comes from it; every number is computed from the constants in
 `mission.py`. The block is pinned to those constants by
 `tests/test_config_consistency.py`. If you change a mission constant, change

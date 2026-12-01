@@ -93,7 +93,7 @@ def noise_level(sea_state: float = 1.0) -> float:
     **illustrative monotone stand-in** for the way ambient noise grows with
     sea state — it is not a published curve, and in particular it is not a
     reproduction of Wenz's sea-state spectra (cited as
-    ``wenz1962noise`` in ``manuscript/references.bib``). It is a smooth
+    ``wenz1962noise`` in ``docs/manuscript/references.bib``). It is a smooth
     function of the same shape used to keep the ``NL`` term of the sonar
     equation a computed quantity with a stated sea state behind it.
 

@@ -1,4 +1,4 @@
-"""Bind ``manuscript/config.yaml`` to the mission constants it mirrors.
+"""Bind ``docs/manuscript/config.yaml`` to the mission constants it mirrors.
 
 ``config.yaml``'s ``mission:`` block states the canonical ATAC scenario in
 human-readable form, but it is deliberately *not* the source of truth: every
@@ -24,7 +24,7 @@ from for_your_eyes_only import manuscript_variables as mv
 from for_your_eyes_only import mission
 
 PACKAGE_ROOT = Path(__file__).resolve().parents[1]
-CONFIG_PATH = PACKAGE_ROOT / "manuscript" / "config.yaml"
+CONFIG_PATH = PACKAGE_ROOT / "docs/manuscript/config.yaml"
 
 
 def _check_escrow_block(declared: dict[str, Any]) -> None:
@@ -43,7 +43,7 @@ def _check_escrow_block(declared: dict[str, Any]) -> None:
 
 @pytest.fixture(scope="module")
 def declared() -> dict[str, Any]:
-    """The ``mission:`` block declared in manuscript/config.yaml."""
+    """The ``mission:`` block declared in docs/manuscript/config.yaml."""
     config = mv.load_manuscript_config(CONFIG_PATH)
     block = config["mission"]
     assert isinstance(block, dict) and block, "config.yaml must declare a non-empty mission block"
