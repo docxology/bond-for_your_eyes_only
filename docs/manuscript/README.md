@@ -50,9 +50,13 @@ deterministically to `output/figures/`.
 | `{#fig:targeting_geometry}` | `targeting_geometry.png` | `render_targeting_geometry` |
 | `{#fig:acoustic_link}` | `acoustic_link.png` | `render_acoustic_link` |
 
-## Reproduction
+## Render
+
+Prerequisites: Python 3.11+ with `uv`; Pandoc 3.x and XeLaTeX for the PDF.
 
 ```bash
 uv run python scripts/z_generate_manuscript_variables.py
 # writes output/data/manuscript_variables.json, output/manuscript/, output/figures/
 ```
+
+Build the PDF from `output/manuscript/` with Pandoc.
