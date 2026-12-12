@@ -13,6 +13,20 @@ This directory holds the ATAC mission manuscript. Numbered prose sections
 | `references.bib` | BibTeX bibliography |
 | `preamble.md` | LaTeX preamble injections |
 
+## Sections
+
+| File | Section |
+| --- | --- |
+| `00_abstract.md` | Abstract |
+| `01_introduction.md` | Introduction |
+| `02_methodology.md` | Methodology |
+| `03_results.md` | Results |
+| `04_conclusion.md` | Conclusion |
+| `05_experimental_setup.md` | Experimental setup |
+| `06_reproducibility.md` | Reproducibility |
+| `07_scope_and_related_work.md` | Scope and related work |
+| `99_references.md` | References |
+
 ## Token protocol
 
 * Numeric/result values **must** use `{{TOKEN}}` syntax, never hardcoded prose.
