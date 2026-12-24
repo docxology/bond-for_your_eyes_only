@@ -237,6 +237,10 @@ def resolve_manuscript_tree(
 ) -> tuple[Path, list[str]]:
     """Copy each ``NN_*.md`` manuscript section to ``output/manuscript/``, substituting tokens.
 
+    Image links are rewritten from bare filenames (``dive_profile.png``) to
+    ``../figures/dive_profile.png`` so the resolved tree next to
+    ``output/figures/`` is self-contained for Pandoc.
+
     In strict mode (default) any leftover ``{{TOKEN}}`` fails resolution so the
     manuscript can never render with raw braces. Returns ``(output_dir, names)``.
 
@@ -244,6 +248,7 @@ def resolve_manuscript_tree(
     legitimately illustrate ``{{TOKEN}}`` syntax.
     """
     token_re = re.compile(r"\{\{[A-Z0-9_]+\}\}")
+    figure_link_re = re.compile(r"(!\[[^\]]*\]\()([a-z0-9_]+\.png)(\))")
     manuscript_dir = (
         Path(manuscript_dir)
         if manuscript_dir is not None
@@ -259,6 +264,7 @@ def resolve_manuscript_tree(
         text = source.read_text(encoding="utf-8")
         for token, value in variables.items():
             text = text.replace("{{" + token + "}}", value)
+        text = figure_link_re.sub(r"\1../figures/\2\3", text)
         unresolved = sorted(set(token_re.findall(text)))
         if unresolved and strict:
             raise ValueError(

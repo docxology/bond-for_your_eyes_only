@@ -254,3 +254,47 @@ def test_create_escrow_can_carry_a_custody_chain():
         4242, threshold=2, num_shares=3, custodian_labels=labels, seed=7
     )
     assert key_escrow.release_key(plain, (0, 1)) == 4242
+
+
+def test_split_key_rejects_more_shares_than_field_elements():
+    """#23: num_shares >= prime cannot terminate — reject before sampling."""
+    with pytest.raises(key_escrow.EscrowError):
+        key_escrow.split_key(3, threshold=2, num_shares=7, prime=7, seed=0)
+    with pytest.raises(key_escrow.EscrowError):
+        key_escrow.split_key(3, threshold=2, num_shares=8, prime=7, seed=0)
+    # prime - 1 shares is the largest feasible request and still reconstructs
+    shares = key_escrow.split_key(3, threshold=2, num_shares=6, prime=7, seed=0)
+    assert len(shares) == 6
+    assert key_escrow.recover_key(shares[:2], prime=7) == 3
+
+
+def test_commit_share_rejects_non_primitive_generator_for_custom_prime():
+    """#23: the default generator is only valid for the production field."""
+    with pytest.raises(key_escrow.EscrowError):
+        key_escrow.commit_share((1, 2), prime=7)
+
+
+def test_custom_prime_commitment_generator_spans_the_field():
+    """#23: create_escrow derives a verified generator for a custom prime."""
+    escrow = key_escrow.create_escrow(
+        5,
+        threshold=2,
+        num_shares=3,
+        custodian_labels=("a", "b", "c"),
+        seed=1,
+        prime=17,
+    )
+    assert key_escrow.is_primitive_root(escrow.commitment_generator, 17)
+    assert all(
+        key_escrow.verify_share(
+            share, commitment, prime=17, g=escrow.commitment_generator
+        )
+        for share, commitment in zip(escrow.shares, escrow.commitments)
+    )
+    # full order: commitments cover every nonzero residue, not a small subgroup
+    seen = {
+        key_escrow.commit_share((1, y), prime=17, g=escrow.commitment_generator)
+        for y in range(200)
+    }
+    assert len(seen) == 16
+    assert key_escrow.release_key(escrow, (0, 1)) == 5

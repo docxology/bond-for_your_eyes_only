@@ -59,4 +59,23 @@ uv run python scripts/z_generate_manuscript_variables.py
 # writes output/data/manuscript_variables.json, output/manuscript/, output/figures/
 ```
 
-Build the PDF from `output/manuscript/` with Pandoc.
+Build the PDF from `output/manuscript/` with Pandoc. The resolved sections
+reference their images as `../figures/<name>.png`, so no `--resource-path` is
+needed. `pandoc-crossref` resolves the `[@fig:...]` references; the empty
+`figPrefix` keeps the prose's own "Figure" label from rendering twice.
+
+```bash
+cd output/manuscript
+pandoc --pdf-engine=xelatex \
+  --filter pandoc-crossref \
+  --metadata figPrefix= \
+  --include-in-header=../../docs/manuscript/preamble.md \
+  00_abstract.md 01_introduction.md 02_methodology.md 03_results.md \
+  04_conclusion.md 05_experimental_setup.md 06_reproducibility.md \
+  07_scope_and_related_work.md 99_references.md \
+  -o ../atac.pdf
+```
+
+To resolve in-text citations as well, add `--citeproc
+--bibliography=../../docs/manuscript/references.bib`; Pandoc then appends its
+own bibliography after the hand-written `99_references.md` section.
