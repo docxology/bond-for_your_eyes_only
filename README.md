@@ -55,7 +55,7 @@ support.
 
 | Module | Computes | Mathematics |
 |---|---|---|
-| `src/for_your_eyes_only/key_escrow.py` | ATAC key escrow: custody, verification, quorum release | Shamir secret sharing over GF(2⁶¹−1), `g^y` share commitments, SHA-256 custody chain |
+| `src/for_your_eyes_only/key_escrow.py` | ATAC key escrow: custody, verification, quorum release | Shamir secret sharing over GF(2⁶¹−1), `g^{H(x, y)}` share commitments, SHA-256 custody chain |
 | `src/for_your_eyes_only/key_recovery.py` | Erasure-coded key survival; any `k` of `n` fragments reconstruct | Systematic Reed–Solomon-style code over GF(p), Vandermonde solve, integrity checksum |
 | `src/for_your_eyes_only/underwater_retrieval.py` | Dive profile, decompression limits, current-drift offset | Haldane multi-compartment tissue model, staged ascent, ballistic drift |
 | `src/for_your_eyes_only/island_routing.py` | Least-cost Ionian insertion route (risk changes cost, not choice — see [`docs/architecture.md`](docs/architecture.md)) | Weighted graph, Dijkstra and A\* with a straight-line admissible heuristic |

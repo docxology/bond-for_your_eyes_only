@@ -70,7 +70,7 @@ fact is itself pinned rather than left implied.
 Three suites exist specifically to stop documentation drifting from code:
 
 * `tests/test_config_consistency.py` pins every value declared in
-  `manuscript/config.yaml`'s `mission:` block to the constant the mission
+  `docs/manuscript/config.yaml`'s `mission:` block to the constant the mission
   actually runs with, so the config cannot decay into decoration.
 * `tests/test_manuscript_variables.py` fails if any token used in prose is
   absent from `generate_variables()`, or if a rendered section still contains

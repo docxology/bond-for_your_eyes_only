@@ -116,6 +116,7 @@ class EscrowState:
     commitments: tuple[int, ...]
     custodian_labels: tuple[str, ...]
     custody_chain: tuple[CustodyTransfer, ...] = field(default_factory=tuple)
+    commitment_generator: int = PRIMITIVE_ROOT
 
     def __post_init__(self) -> None:
         if self.threshold < 2:
@@ -188,6 +189,20 @@ def is_primitive_root(g: int, p: int = PRIME) -> bool:
     return all(pow(g, (p - 1) // q, p) != 1 for q in _prime_factors(p - 1))
 
 
+def _primitive_root_for(prime: int) -> int:
+    """Return a verified primitive root modulo ``prime``.
+
+    :data:`PRIMITIVE_ROOT` is only a generator of the default production field;
+    a custom modulus gets the smallest generator found by :func:`is_primitive_root`.
+    """
+    if prime == PRIME:
+        return PRIMITIVE_ROOT
+    for candidate in range(2, prime):
+        if is_primitive_root(candidate, prime):
+            return candidate
+    raise EscrowError(f"no primitive root found modulo {prime}")
+
+
 def key_fingerprint(key: int) -> str:
     """Return the domain-separated SHA-256 fingerprint binding ``key``.
 
@@ -257,6 +272,11 @@ def split_key(
         raise EscrowError(
             f"need 2 <= threshold({threshold}) <= num_shares({num_shares})"
         )
+    if num_shares >= prime:
+        raise EscrowError(
+            f"num_shares({num_shares}) must be < prime({prime}): "
+            "only prime - 1 distinct nonzero evaluation points exist"
+        )
     rng = random.Random(seed)
     # polynomial coefficients: a_0 = key, a_1..a_{k-1} random in GF(p)
     coeffs = [key % prime] + [rng.randrange(1, prime) for _ in range(threshold - 1)]
@@ -282,8 +302,13 @@ def commit_share(
     The commitment is ``g^{H(x, y)} mod p`` where ``H`` is a domain-separated
     SHA-256 digest reduced modulo ``p - 1``. Binding both coordinates means
     neither ``x`` nor ``y`` can be altered without invalidating the
-    commitment, and the primitive root gives the exponent map full order.
+    commitment, and a primitive-root generator ``g`` gives the exponent map
+    full order. ``g`` is validated with :func:`is_primitive_root` for the
+    supplied ``prime``; a custom modulus therefore needs its own generator
+    (``create_escrow`` picks one automatically).
     """
+    if not is_primitive_root(g, prime):
+        raise EscrowError(f"generator {g} is not a primitive root modulo {prime}")
     x, y = share
     digest = hashlib.sha256(f"{COMMITMENT_DOMAIN}|{x}|{y}".encode()).digest()
     exponent = int.from_bytes(digest, "big") % (prime - 1)
@@ -419,7 +444,10 @@ def create_escrow(
             f"need {num_shares} custodian labels, got {len(custodian_labels)}"
         )
     shares = split_key(key, threshold, num_shares, prime=prime, seed=seed)
-    commitments = tuple(commit_share(share, prime=prime) for share in shares)
+    generator = _primitive_root_for(prime)
+    commitments = tuple(
+        commit_share(share, prime=prime, g=generator) for share in shares
+    )
     fingerprint = key_fingerprint(key)
     return EscrowState(
         key_fingerprint=fingerprint,
@@ -430,6 +458,7 @@ def create_escrow(
         commitments=commitments,
         custodian_labels=tuple(custodian_labels),
         custody_chain=tuple(custody_chain),
+        commitment_generator=generator,
     )
 
 
@@ -460,7 +489,10 @@ def release_key(
             raise EscrowError(f"share index {idx} out of range")
         share = escrow.shares[idx]
         if verify and not verify_share(
-            share, escrow.commitments[idx], prime=escrow.prime
+            share,
+            escrow.commitments[idx],
+            prime=escrow.prime,
+            g=escrow.commitment_generator,
         ):
             raise EscrowError(f"share {idx} failed verification (tampered in custody)")
         chosen.append(share)

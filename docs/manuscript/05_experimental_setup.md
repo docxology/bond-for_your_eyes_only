@@ -2,7 +2,7 @@
 
 ## Configuration
 
-The mission is configured declaratively in `manuscript/config.yaml` and read
+The mission is configured declaratively in `docs/manuscript/config.yaml` and read
 by `src/for_your_eyes_only/manuscript_variables.py`. The canonical escrow uses
 threshold {{RESULT_ESCROW_THRESHOLD}} of {{RESULT_ESCROW_SHARES}} shares; the
 key is further erasure-coded as {{RESULT_RECOVERY_DATA_SYMBOLS}} data symbols

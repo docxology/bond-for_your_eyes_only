@@ -48,7 +48,10 @@ The depth-time profile is shown in Figure [@fig:dive_profile].
 ![ATAC underwater retrieval dive profile](dive_profile.png){#fig:dive_profile}
 ```
 
-Paths are bare filenames — figures resolve relative to `output/figures/`.
+Source sections use bare filenames. `resolve_manuscript_tree` rewrites them to
+`../figures/<name>.png` in `output/manuscript/`, so the resolved tree next to
+`output/figures/` is self-contained and Pandoc resolves every image relative to
+its own input document.
 
 | Label | File | Generator in `figures.py` |
 |---|---|---|

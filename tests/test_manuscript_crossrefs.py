@@ -134,3 +134,27 @@ def test_the_brace_style_detector_actually_matches(bad):
     """Positive control: the detector fires on the exact pattern it forbids."""
     assert _FIG_BAD_REF_RE.findall(bad) == [bad]
     assert _FIG_BAD_REF_RE.findall(bad.replace("{", "[").replace("}", "]")) == []
+
+
+def test_resolved_manuscript_figure_links_point_at_rendered_pngs(tmp_path):
+    """#21: every image link in the resolved tree resolves to a real PNG.
+
+    ``resolve_manuscript_tree`` rewrites bare filenames to
+    ``../figures/<name>.png`` so Pandoc — which resolves relative to the input
+    document — finds the figures rendered beside ``output/manuscript/``.
+    """
+    from for_your_eyes_only import figures, manuscript_variables
+
+    variables = manuscript_variables.generate_variables(require_outputs=True)
+    out_dir, names = manuscript_variables.resolve_manuscript_tree(
+        variables, output_dir=tmp_path / "manuscript"
+    )
+    figures.render_all(figure_dir=tmp_path / "figures")
+    linked = 0
+    for name in names:
+        text = (out_dir / name).read_text(encoding="utf-8")
+        for target in re.findall(r"!\[[^\]]*\]\(([^)]+\.png)\)", text):
+            linked += 1
+            assert target.startswith("../figures/"), (name, target)
+            assert (out_dir / target).resolve().is_file(), (name, target)
+    assert linked == 4
