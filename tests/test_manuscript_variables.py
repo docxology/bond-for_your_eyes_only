@@ -2,7 +2,7 @@
 
 import json
 import re
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -44,7 +44,7 @@ def test_generate_variables_deterministic():
 
 
 def test_generate_variables_timestamp_injectable():
-    variables = mv.generate_variables(now=lambda: datetime(2026, 1, 1, tzinfo=timezone.utc))
+    variables = mv.generate_variables(now=lambda: datetime(2026, 1, 1, tzinfo=UTC))
     assert variables["SOURCE_DATE"] == "2026-01-01T00:00:00+00:00"
 
 
@@ -58,7 +58,7 @@ def test_default_source_date_is_the_declared_paper_date():
 def test_source_date_honours_source_date_epoch(monkeypatch):
     monkeypatch.setenv(mv.SOURCE_DATE_EPOCH, "1000000000")
     config = mv.load_manuscript_config()
-    assert mv.source_date(config) == datetime(2001, 9, 9, 1, 46, 40, tzinfo=timezone.utc)
+    assert mv.source_date(config) == datetime(2001, 9, 9, 1, 46, 40, tzinfo=UTC)
     monkeypatch.setenv(mv.SOURCE_DATE_EPOCH, "not-an-int")
     with pytest.raises(ValueError, match="POSIX timestamp"):
         mv.source_date(config)
@@ -82,7 +82,9 @@ def test_all_prose_tokens_are_generated():
     prose_tokens = _all_prose_tokens(PACKAGE_ROOT / "docs/manuscript")
     assert prose_tokens, "no tokens found in manuscript sections"
     missing = prose_tokens - set(variables.keys())
-    assert not missing, f"prose tokens missing from generate_variables(): {sorted(missing)}"
+    assert not missing, (
+        f"prose tokens missing from generate_variables(): {sorted(missing)}"
+    )
 
 
 def test_resolve_manuscript_tree_substitutes_all(tmp_path):
@@ -102,9 +104,13 @@ def test_resolve_manuscript_tree_substitutes_all(tmp_path):
 
 def test_resolve_strict_leftover_raises(tmp_path):
     """An unknown token in a prose file triggers strict failure."""
-    (tmp_path / "03_results.md").write_text("value is {{NO_SUCH_TOKEN}}\n", encoding="utf-8")
+    (tmp_path / "03_results.md").write_text(
+        "value is {{NO_SUCH_TOKEN}}\n", encoding="utf-8"
+    )
     with pytest.raises(ValueError):
-        mv.resolve_manuscript_tree({"A": "1"}, manuscript_dir=tmp_path, output_dir=tmp_path / "o")
+        mv.resolve_manuscript_tree(
+            {"A": "1"}, manuscript_dir=tmp_path, output_dir=tmp_path / "o"
+        )
 
 
 def test_generate_json_serializable(tmp_path):

@@ -68,7 +68,9 @@ def thorp_absorption(frequency_khz: float) -> float:
     return 0.11 * f2 / (1.0 + f2) + 44.0 * f2 / (4100.0 + f2) + 2.75e-4 * f2 + 0.003
 
 
-def transmission_loss(range_m: float, frequency_khz: float, *, spreading: float = SPREADING) -> float:
+def transmission_loss(
+    range_m: float, frequency_khz: float, *, spreading: float = SPREADING
+) -> float:
     """Return geometric + absorption path loss (dB) over ``range_m``.
 
     ``10*spreading*log10(range_m)`` geometric spreading plus
@@ -177,7 +179,9 @@ def received_snr(link: AcousticLink, range_m: float) -> float:
     return link.source_level_db - tl - link.noise_level_db + link.directivity_index_db
 
 
-def max_link_range(link: AcousticLink, *, lo: float = 10.0, hi: float = 200_000.0) -> float:
+def max_link_range(
+    link: AcousticLink, *, lo: float = 10.0, hi: float = 200_000.0
+) -> float:
     """Return the maximum range (m) at which the link closes, by bisection.
 
     The received SNR falls monotonically with range, so the closure point is

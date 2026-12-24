@@ -1,6 +1,7 @@
 """Real-data tests for the underwater retrieval planning module."""
 
 import math
+from itertools import pairwise
 
 import pytest
 
@@ -98,7 +99,9 @@ def test_retrieval_planner_plan():
 
 def test_retrieval_planner_unreachable():
     """A large current / long time throws the offset outside the envelope."""
-    planner = uw.RetrievalPlanner(wreck_depth=42.0, current=(10.0, 0.0), bottom_time_s=3600.0, max_offset_m=10.0)
+    planner = uw.RetrievalPlanner(
+        wreck_depth=42.0, current=(10.0, 0.0), bottom_time_s=3600.0, max_offset_m=10.0
+    )
     plan = planner.plan()
     assert plan.target_reachable is False
 
@@ -143,8 +146,16 @@ def test_decompression_staging_longer_bottom_larger_stops():
 
 def test_decompression_staging_slow_tissues_lengthen_ascent():
     """Stop sizes track compartment half-times: slow tissues off-gas more slowly."""
-    fast = uw.plan_descent(42.0, bottom_time_s=600.0, model=uw.HaldaneModel(half_times=(34.0,), m_values=(2.72,)))
-    slow = uw.plan_descent(42.0, bottom_time_s=600.0, model=uw.HaldaneModel(half_times=(540.0,), m_values=(1.51,)))
+    fast = uw.plan_descent(
+        42.0,
+        bottom_time_s=600.0,
+        model=uw.HaldaneModel(half_times=(34.0,), m_values=(2.72,)),
+    )
+    slow = uw.plan_descent(
+        42.0,
+        bottom_time_s=600.0,
+        model=uw.HaldaneModel(half_times=(540.0,), m_values=(1.51,)),
+    )
     fast_sum = sum(s.duration_s for s in fast.ascent_stages)
     slow_sum = sum(s.duration_s for s in slow.ascent_stages)
     assert slow_sum > fast_sum
@@ -161,10 +172,12 @@ def test_decompression_staging_is_ceiling_respecting():
     exposure = descent.duration_s + profile.bottom_time_s
     for i in range(model.compartments()):
         sat = uw.tissue_saturation(surface, p_wreck, exposure, model.half_times[i])
-        assert sat <= model.ceiling_m(i, p_wreck) + 1e-6, f"tissue {i} exceeds ceiling at wreck"
+        assert sat <= model.ceiling_m(i, p_wreck) + 1e-6, (
+            f"tissue {i} exceeds ceiling at wreck"
+        )
     # every stop is strictly shallower than the one before it
     stops = [s.depth for s in profile.ascent_stages]
-    assert all(a > b for a, b in zip(stops, stops[1:]))
+    assert all(a > b for a, b in pairwise(stops))
 
 
 def test_decompression_cap_keeps_profile_finite_for_infeasible_tissue():
@@ -179,6 +192,8 @@ def test_decompression_cap_keeps_profile_finite_for_infeasible_tissue():
     profile = uw.plan_descent(42.0, bottom_time_s=0.0, model=pathological)
     assert all(s.duration_s >= 0.0 for s in profile.ascent_stages)
     # the cap is actually exercised: at least one stage hits the hard cap
-    assert any(s.duration_s >= uw.MAX_DECOMPRESSION_HOLD_S for s in profile.ascent_stages)
+    assert any(
+        s.duration_s >= uw.MAX_DECOMPRESSION_HOLD_S for s in profile.ascent_stages
+    )
     # and the profile stays finite (no inf/nan leaks into total time)
     assert math.isfinite(profile.total_time_s)

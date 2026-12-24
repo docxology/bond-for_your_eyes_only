@@ -16,13 +16,19 @@ from __future__ import annotations
 import os
 import platform
 import re
-from datetime import date, datetime, time, timezone
+from collections.abc import Callable
+from datetime import UTC, date, datetime, time
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 
 import yaml
 
-from for_your_eyes_only.mission import ATAC_MISSION, MISSION_SEED, SLUG, canonical_mission
+from for_your_eyes_only.mission import (
+    ATAC_MISSION,
+    MISSION_SEED,
+    SLUG,
+    canonical_mission,
+)
 
 __all__ = [
     "METRIC_TOKENS",
@@ -68,7 +74,9 @@ def _compute_mission_metrics() -> dict[str, str]:
         # Erasure-coded key recovery.
         "RESULT_RECOVERY_DATA_SYMBOLS": str(sc.recovery_code.data_symbols),
         "RESULT_RECOVERY_CODE_SYMBOLS": str(sc.recovery_code.code_symbols),
-        "RESULT_RECOVERY_MATCH": str(list(sc.recovery_recovered) == list(sc.recovery_data)),
+        "RESULT_RECOVERY_MATCH": str(
+            list(sc.recovery_recovered) == list(sc.recovery_data)
+        ),
         # Underwater retrieval.
         "RESULT_WRECK_DEPTH": f"{sc.wreck_depth:g}",
         "RESULT_DIVE_TOTAL_S": f"{sc.retrieval.total_time_s:.3f}",
@@ -121,7 +129,9 @@ def load_manuscript_config(config_path: str | Path | None = None) -> dict[str, A
     with path.open("r", encoding="utf-8") as handle:
         data = yaml.safe_load(handle)
     if not isinstance(data, dict):
-        raise ValueError(f"manuscript config must be a top-level mapping, got {type(data).__name__}")
+        raise TypeError(
+            f"manuscript config must be a top-level mapping, got {type(data).__name__}"
+        )
     return data
 
 
@@ -147,15 +157,19 @@ def source_date(config: dict[str, Any]) -> datetime:
         try:
             epoch = int(raw)
         except ValueError as exc:
-            raise ValueError(f"{SOURCE_DATE_EPOCH} must be an integer POSIX timestamp, got {raw!r}") from exc
-        return datetime.fromtimestamp(epoch, tz=timezone.utc)
+            raise ValueError(
+                f"{SOURCE_DATE_EPOCH} must be an integer POSIX timestamp, got {raw!r}"
+            ) from exc
+        return datetime.fromtimestamp(epoch, tz=UTC)
 
     paper = config.get("paper", {})
     declared = paper.get("date") if isinstance(paper, dict) else None
     if declared is None:
-        raise ValueError("manuscript config must declare paper.date (the deterministic build stamp)")
+        raise ValueError(
+            "manuscript config must declare paper.date (the deterministic build stamp)"
+        )
     day = declared if isinstance(declared, date) else date.fromisoformat(str(declared))
-    return datetime.combine(day, time(0, 0), tzinfo=timezone.utc)
+    return datetime.combine(day, time(0, 0), tzinfo=UTC)
 
 
 def generate_variables(
@@ -184,14 +198,16 @@ def generate_variables(
     config = load_manuscript_config(config_path)
     paper = config.get("paper", {})
     if not isinstance(paper, dict):
-        raise ValueError("manuscript config 'paper' section must be a mapping")
+        raise TypeError("manuscript config 'paper' section must be a mapping")
 
     metrics: dict[str, str]
     try:
         metrics = metrics_provider()
-    except Exception as exc:  # noqa: BLE001 — strict gate converts any failure to N/A in draft
+    except Exception as exc:
         if require_outputs:
-            raise ValueError(f"mission domain modules failed to produce live outputs: {exc}") from exc
+            raise ValueError(
+                f"mission domain modules failed to produce live outputs: {exc}"
+            ) from exc
         metrics = dict.fromkeys(METRIC_TOKENS, "N/A")
 
     config_keywords = [str(k) for k in config.get("keywords", [])]
@@ -205,7 +221,9 @@ def generate_variables(
         "CONFIG_KEYWORDS": ", ".join(config_keywords),
         "CONFIG_NUM_KEYWORDS": str(len(config_keywords)),
         "PYTHON_VERSION": platform.python_version(),
-        "SOURCE_DATE": (now() if now is not None else source_date(config)).isoformat(timespec="seconds"),
+        "SOURCE_DATE": (now() if now is not None else source_date(config)).isoformat(
+            timespec="seconds"
+        ),
     }
     return variables
 
@@ -243,7 +261,9 @@ def resolve_manuscript_tree(
             text = text.replace("{{" + token + "}}", value)
         unresolved = sorted(set(token_re.findall(text)))
         if unresolved and strict:
-            raise ValueError(f"unresolved manuscript tokens in {source.name}: {unresolved}")
+            raise ValueError(
+                f"unresolved manuscript tokens in {source.name}: {unresolved}"
+            )
         output_dir.mkdir(parents=True, exist_ok=True)
         (output_dir / source.name).write_text(text, encoding="utf-8")
         resolved.append(source.name)

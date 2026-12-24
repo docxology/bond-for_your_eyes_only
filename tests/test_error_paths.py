@@ -81,7 +81,11 @@ def test_stale_frontier_entry_is_discarded_on_pop() -> None:
         nodes={"a": (0.0, 0.0), "b": (1.0, 0.0), "c": (0.0, 1.0), "d": (2.0, 2.0)},
         adjacency={
             "a": (ir.Edge("b", 10.0, 0.0), ir.Edge("c", 1.0, 0.0)),
-            "b": (ir.Edge("a", 10.0, 0.0), ir.Edge("c", 1.0, 0.0), ir.Edge("d", 100.0, 0.0)),
+            "b": (
+                ir.Edge("a", 10.0, 0.0),
+                ir.Edge("c", 1.0, 0.0),
+                ir.Edge("d", 100.0, 0.0),
+            ),
             "c": (ir.Edge("a", 1.0, 0.0), ir.Edge("b", 1.0, 0.0)),
             "d": (ir.Edge("b", 100.0, 0.0),),
         },
@@ -161,17 +165,21 @@ def test_mod_inverse_rejects_non_invertible_element() -> None:
 
 def test_create_escrow_rejects_custodian_count_mismatch() -> None:
     with pytest.raises(ke.EscrowError, match="custodian labels"):
-        ke.create_escrow(1234, threshold=2, num_shares=3, custodian_labels=("only", "two"))
+        ke.create_escrow(
+            1234, threshold=2, num_shares=3, custodian_labels=("only", "two")
+        )
 
 
 def test_release_rejects_out_of_range_share_index() -> None:
-    escrow = ke.create_escrow(1234, threshold=2, num_shares=3, custodian_labels=("a", "b", "c"), seed=3)
+    escrow = ke.create_escrow(
+        1234, threshold=2, num_shares=3, custodian_labels=("a", "b", "c"), seed=3
+    )
     with pytest.raises(ke.EscrowError, match="out of range"):
         ke.release_key(escrow, (0, 99))
 
 
-def test_key_bound_keeps_keys_inside_the_field() -> None:
-    assert ke.KEY_BOUND < ke.PRIME
+def test_key_bound_covers_the_multiplicative_field() -> None:
+    assert ke.KEY_BOUND == ke.PRIME
 
 
 def test_split_key_rejects_duplicate_evaluation_points() -> None:
@@ -197,14 +205,14 @@ def test_vandermonde_solve_rejects_singular_system() -> None:
     prime = ke.PRIME
     rows = [(1, 1), (1, 1)]  # duplicate rows -> singular
     with pytest.raises(ValueError, match="singular"):
-        kr._vandermonde_solve(rows, [5, 5], 2, prime)  # noqa: SLF001 - guard under test
+        kr._vandermonde_solve(rows, [5, 5], 2, prime)
 
 
 def test_vandermonde_solve_skips_already_eliminated_rows() -> None:
     """A row whose pivot column is already zero needs no elimination step."""
     prime = ke.PRIME
     # Identity system: row 1 already has 0 in the pivot column.
-    solved = kr._vandermonde_solve([(1, 0), (0, 1)], [7, 9], 2, prime)  # noqa: SLF001
+    solved = kr._vandermonde_solve([(1, 0), (0, 1)], [7, 9], 2, prime)
     assert solved == (7, 9)
 
 
@@ -222,8 +230,8 @@ def test_erasure_code_points_are_distinct_field_elements() -> None:
 
 def test_angle_between_degenerate_vectors_is_zero() -> None:
     """A zero-length vector has no direction; the guard returns 0 rather than NaN."""
-    assert tg._angle_between((0.0, 0.0), (1.0, 0.0)) == 0.0  # noqa: SLF001 - guard under test
-    assert tg._angle_between((1.0, 0.0), (0.0, 0.0)) == 0.0  # noqa: SLF001 - guard under test
+    assert tg._angle_between((0.0, 0.0), (1.0, 0.0)) == 0.0
+    assert tg._angle_between((1.0, 0.0), (0.0, 0.0)) == 0.0
 
 
 def test_intercept_rejects_invalid_inputs() -> None:
@@ -323,14 +331,14 @@ def test_retrieval_planner_rejects_non_positive_depth() -> None:
 def test_config_must_be_a_mapping(tmp_path: Path) -> None:
     bad = tmp_path / "config.yaml"
     bad.write_text("- a\n- b\n", encoding="utf-8")
-    with pytest.raises(ValueError, match="top-level mapping"):
+    with pytest.raises(TypeError, match="top-level mapping"):
         mv.load_manuscript_config(bad)
 
 
 def test_paper_section_must_be_a_mapping(tmp_path: Path) -> None:
     bad = tmp_path / "config.yaml"
     bad.write_text("paper: just-a-string\n", encoding="utf-8")
-    with pytest.raises(ValueError, match="'paper' section"):
+    with pytest.raises(TypeError, match="'paper' section"):
         mv.generate_variables(config_path=bad)
 
 
@@ -346,7 +354,9 @@ def test_strict_mode_raises_when_metrics_cannot_be_computed() -> None:
 
 def test_draft_mode_falls_back_to_na_for_every_metric_token() -> None:
     """Draft mode degrades to N/A — and covers the whole live metric set."""
-    variables = mv.generate_variables(require_outputs=False, metrics_provider=_failing_metrics)
+    variables = mv.generate_variables(
+        require_outputs=False, metrics_provider=_failing_metrics
+    )
     assert mv.METRIC_TOKENS, "metric token set must not be empty"
     for token in mv.METRIC_TOKENS:
         assert variables[token] == "N/A", f"{token} did not fall back to N/A"

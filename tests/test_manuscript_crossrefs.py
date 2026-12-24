@@ -39,7 +39,9 @@ def _prose() -> str:
 
 
 def _bib_keys() -> set[str]:
-    keys = set(_BIB_KEY_RE.findall((MANUSCRIPT / "references.bib").read_text(encoding="utf-8")))
+    keys = set(
+        _BIB_KEY_RE.findall((MANUSCRIPT / "references.bib").read_text(encoding="utf-8"))
+    )
     assert keys, "references.bib defines no keys"
     return keys
 
@@ -55,7 +57,9 @@ def _cited_keys(text: str) -> set[str]:
 def test_every_bib_key_is_cited_in_prose():
     """An entry nobody cites is decoration; pandoc would print an empty bibliography."""
     uncited = _bib_keys() - _cited_keys(_prose())
-    assert uncited == set(), f"references.bib keys never cited in prose: {sorted(uncited)}"
+    assert uncited == set(), (
+        f"references.bib keys never cited in prose: {sorted(uncited)}"
+    )
 
 
 def test_every_citation_resolves_to_a_bib_entry():
@@ -63,7 +67,9 @@ def test_every_citation_resolves_to_a_bib_entry():
     cited = {k for k in _cited_keys(_prose()) if not k.startswith("fig:")}
     assert cited, "no bibliography citations found in prose"
     dangling = cited - _bib_keys()
-    assert dangling == set(), f"citations with no references.bib entry: {sorted(dangling)}"
+    assert dangling == set(), (
+        f"citations with no references.bib entry: {sorted(dangling)}"
+    )
 
 
 def test_syntax_guide_lists_exactly_the_live_bib_keys():
@@ -72,7 +78,9 @@ def test_syntax_guide_lists_exactly_the_live_bib_keys():
     block = text.split("Current keys:", 1)
     assert len(block) == 2, "SYNTAX.md no longer states the current key list"
     listed = set(re.findall(r"`([a-z]+\d{4}[a-z]+)`", block[1].split("\n\n", 1)[0]))
-    assert listed == _bib_keys(), f"SYNTAX.md key list drifted: {sorted(listed ^ _bib_keys())}"
+    assert listed == _bib_keys(), (
+        f"SYNTAX.md key list drifted: {sorted(listed ^ _bib_keys())}"
+    )
 
 
 def test_no_brace_style_figure_references():
@@ -84,7 +92,9 @@ def test_no_brace_style_figure_references():
     guide unscanned would let the source of the defect re-seed it.
     """
     scanned = [*_sections(), MANUSCRIPT / "SYNTAX.md", MANUSCRIPT / "README.md"]
-    offenders = {p.name: _FIG_BAD_REF_RE.findall(p.read_text(encoding="utf-8")) for p in scanned}
+    offenders = {
+        p.name: _FIG_BAD_REF_RE.findall(p.read_text(encoding="utf-8")) for p in scanned
+    }
     bad = {name: hits for name, hits in offenders.items() if hits}
     assert bad == {}, f"brace-style figure references (use the bracket form): {bad}"
 
@@ -95,7 +105,9 @@ def test_figure_definitions_and_references_agree():
     defined = set(_FIG_DEF_RE.findall(prose))
     referenced = {k for k in _cited_keys(prose) if k.startswith("fig:")}
     assert defined, "no figure definitions found"
-    assert defined == referenced, f"figure def/ref mismatch: {sorted(defined ^ referenced)}"
+    assert defined == referenced, (
+        f"figure def/ref mismatch: {sorted(defined ^ referenced)}"
+    )
 
 
 def test_figure_labels_match_the_rendered_png_set():
@@ -107,9 +119,14 @@ def test_figure_labels_match_the_rendered_png_set():
     images = set(re.findall(r"!\[[^\]]*\]\(([a-z0-9_]+\.png)\)", prose))
     assert {f"{label}.png" for label in labels} == images
 
-    rendered = {p.name for p in figures.render_all(figure_dir=PACKAGE_ROOT / "output" / "figures")}
+    rendered = {
+        p.name
+        for p in figures.render_all(figure_dir=PACKAGE_ROOT / "output" / "figures")
+    }
     missing = images - rendered
-    assert missing == set(), f"referenced figures no generator writes: {sorted(missing)}"
+    assert missing == set(), (
+        f"referenced figures no generator writes: {sorted(missing)}"
+    )
 
 
 @pytest.mark.parametrize("bad", ["{@fig:dive_profile}", "{@fig:nope}"])

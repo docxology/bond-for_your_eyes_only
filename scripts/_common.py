@@ -16,7 +16,7 @@ from typing import Any
 _PACKAGE_ROOT = Path(__file__).resolve().parent.parent
 _SRC = _PACKAGE_ROOT / "src"
 if str(_SRC) not in sys.path:
-    sys.path.insert(0, str(_SRC))  # noqa: E402 - needed before package import
+    sys.path.insert(0, str(_SRC))
 
 
 def load_provider() -> Any:
@@ -42,15 +42,30 @@ def run_phase(phase: str, goal: str = "recover the lost ATAC device") -> dict[st
             "film": provider.film,
             "codename": brief.codename,
             "objectives": list(brief.objectives),
-            "assets": [{"kind": a.kind, "name": a.name, "payload": a.payload} for a in brief.assets],
-            "constraints": [{"kind": c.kind, "detail": c.detail} for c in brief.constraints],
+            "assets": [
+                {"kind": a.kind, "name": a.name, "payload": a.payload}
+                for a in brief.assets
+            ],
+            "constraints": [
+                {"kind": c.kind, "detail": c.detail} for c in brief.constraints
+            ],
         }
     if phase == "recon":
         report = provider.recon(ReconRequest(goal=goal))
-        return {"goal": goal, "findings": [{"label": f.label, "detail": f.detail} for f in report.findings]}
+        return {
+            "goal": goal,
+            "findings": [
+                {"label": f.label, "detail": f.detail} for f in report.findings
+            ],
+        }
     if phase == "plan":
         plan = provider.plan(provider.brief())
-        return {"steps": [{"name": s.name, "action": s.action, "params": s.params} for s in plan.steps]}
+        return {
+            "steps": [
+                {"name": s.name, "action": s.action, "params": s.params}
+                for s in plan.steps
+            ]
+        }
     if phase == "execute":
         debrief = run_mission(provider, ReconRequest(goal=goal))
         outcome = debrief.outcome

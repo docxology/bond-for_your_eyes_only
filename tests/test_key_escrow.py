@@ -63,6 +63,43 @@ def test_commitment_does_not_leak_share():
     assert len(set(commits)) == len(shares)
 
 
+def test_commitment_generator_is_a_primitive_root():
+    """The configured generator spans the whole multiplicative group.
+
+    ``PRIMITIVE_ROOT = 2`` has multiplicative order 61 modulo ``PRIME``, so
+    only 61 distinct commitments existed. This test fails for that value.
+    """
+    assert (
+        key_escrow.is_primitive_root(key_escrow.PRIMITIVE_ROOT, key_escrow.PRIME)
+        is True
+    )
+    assert key_escrow.is_primitive_root(2, key_escrow.PRIME) is False
+
+
+def test_primitive_root_validation_and_small_fields():
+    """Small fields and degenerate generators are handled explicitly."""
+    assert key_escrow.is_primitive_root(2, 3) is True
+    assert key_escrow.is_primitive_root(2, 5) is True
+    assert key_escrow.is_primitive_root(0, 7) is False
+    assert key_escrow.is_primitive_root(2, 2) is False
+
+
+def test_commitment_binds_both_share_coordinates():
+    """Tampering either x or y (including y + 61) invalidates the commitment."""
+    share = (123, 4567)
+    commitment = key_escrow.commit_share(share)
+    assert key_escrow.verify_share(share, commitment) is True
+    assert key_escrow.verify_share((999, 4567), commitment) is False
+    assert key_escrow.verify_share((123, 4567 + 1), commitment) is False
+    assert key_escrow.verify_share((123, 4567 + 61), commitment) is False
+
+
+def test_commitment_space_is_not_limited_to_61_values():
+    """Hashing (x, y) before the exponent yields distinct commitments past 61."""
+    commitments = {key_escrow.commit_share((1, y)) for y in range(200)}
+    assert len(commitments) == 200
+
+
 def test_create_and_release_escrow():
     """High-level escrow: quorum release recovers and matches fingerprint."""
     escrow = key_escrow.create_escrow(
@@ -82,14 +119,18 @@ def test_create_and_release_escrow():
 
 def test_release_requires_quorum():
     """Release below the threshold raises EscrowError."""
-    escrow = key_escrow.create_escrow(4242, threshold=2, num_shares=3, custodian_labels=("a", "b", "c"), seed=7)
+    escrow = key_escrow.create_escrow(
+        4242, threshold=2, num_shares=3, custodian_labels=("a", "b", "c"), seed=7
+    )
     with pytest.raises(key_escrow.EscrowError):
         key_escrow.release_key(escrow, (0,))
 
 
 def test_release_rejects_tampered_share():
     """A tampered share (verification on) raises; with verify=False it fails fingerprint."""
-    escrow = key_escrow.create_escrow(4242, threshold=2, num_shares=3, custodian_labels=("a", "b", "c"), seed=7)
+    escrow = key_escrow.create_escrow(
+        4242, threshold=2, num_shares=3, custodian_labels=("a", "b", "c"), seed=7
+    )
     # corrupt share 0 stored in the frozen tuple via a rebuild
     tampered_shares = list(escrow.shares)
     x, y = tampered_shares[0]
@@ -113,7 +154,9 @@ def test_release_rejects_tampered_share():
 
 
 def test_release_out_of_range_index():
-    escrow = key_escrow.create_escrow(4242, threshold=2, num_shares=3, custodian_labels=("a", "b", "c"), seed=7)
+    escrow = key_escrow.create_escrow(
+        4242, threshold=2, num_shares=3, custodian_labels=("a", "b", "c"), seed=7
+    )
     with pytest.raises(key_escrow.EscrowError):
         key_escrow.release_key(escrow, (0, 99))
 
@@ -126,7 +169,9 @@ def test_custody_chain_hash_is_deterministic_and_linking():
     assert second.prev_hash == first.chain_hash
     assert second.chain_hash != first.chain_hash
     # re-generating reproduces identical hashes
-    second_again = key_escrow.generate_custody_transfer(1, "agent", "field", first.chain_hash)
+    second_again = key_escrow.generate_custody_transfer(
+        1, "agent", "field", first.chain_hash
+    )
     assert second_again == second
 
 
@@ -170,7 +215,9 @@ def test_custody_chain_is_consistent_detects_breaks():
     # empty chain is trivially consistent
     assert key_escrow.custody_chain_is_consistent(()) is True
     # tampering with one record breaks the link check
-    x = key_escrow.CustodyTransfer(chain[1].index, chain[1].from_holder, "impostor", chain[1].prev_hash)
+    x = key_escrow.CustodyTransfer(
+        chain[1].index, chain[1].from_holder, "impostor", chain[1].prev_hash
+    )
     broken = (chain[0], x, chain[2])
     assert key_escrow.custody_chain_is_consistent(broken) is False
     # a renumbered index breaks it
@@ -184,7 +231,9 @@ def test_custody_chain_is_consistent_detects_breaks():
     assert key_escrow.custody_chain_is_consistent((chain[0], reindexed)) is False
     # a record whose prev_hash does not chain breaks it
     unlinked = key_escrow.CustodyTransfer(1, "q_branch", "m", "deadbeef")
-    assert key_escrow.custody_chain_is_consistent((chain[0], unlinked, chain[2])) is False
+    assert (
+        key_escrow.custody_chain_is_consistent((chain[0], unlinked, chain[2])) is False
+    )
 
 
 def test_create_escrow_can_carry_a_custody_chain():
@@ -201,5 +250,7 @@ def test_create_escrow_can_carry_a_custody_chain():
     assert escrow.custody_chain == chain
     assert key_escrow.custody_chain_is_consistent(escrow.custody_chain) is True
     # and a default escrow still releases identically (chain is not required)
-    plain = key_escrow.create_escrow(4242, threshold=2, num_shares=3, custodian_labels=labels, seed=7)
+    plain = key_escrow.create_escrow(
+        4242, threshold=2, num_shares=3, custodian_labels=labels, seed=7
+    )
     assert key_escrow.release_key(plain, (0, 1)) == 4242

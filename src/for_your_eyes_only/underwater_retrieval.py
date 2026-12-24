@@ -141,11 +141,15 @@ class HaldaneModel:
 
     def __post_init__(self) -> None:
         if len(self.half_times) != len(self.m_values):
-            raise ValueError("HaldaneModel half_times and m_values must have equal length")
+            raise ValueError(
+                "HaldaneModel half_times and m_values must have equal length"
+            )
         if not all(t > 0 for t in self.half_times):
             raise ValueError("HaldaneModel half_times must be positive")
         if not all(m > 1.0 for m in self.m_values):
-            raise ValueError("HaldaneModel m_values must each exceed 1.0 (surface-pressure multiple)")
+            raise ValueError(
+                "HaldaneModel m_values must each exceed 1.0 (surface-pressure multiple)"
+            )
 
     def tau(self, index: int) -> float:
         """Return the time constant ``tau = t1/2 / ln(2)`` for compartment i."""
@@ -172,7 +176,9 @@ def tissue_saturation(
     from ``initial_pressure_m`` over ``exposure_s`` seconds.
     """
     tau = half_time / math.log(2.0)
-    return ambient_pressure_m + (initial_pressure_m - ambient_pressure_m) * math.exp(-exposure_s / tau)
+    return ambient_pressure_m + (initial_pressure_m - ambient_pressure_m) * math.exp(
+        -exposure_s / tau
+    )
 
 
 def no_decompression_limit(model: HaldaneModel, depth_m: float) -> float:
@@ -346,7 +352,9 @@ def plan_descent(
     )
 
 
-def current_offset(current: tuple[float, float], duration_s: float) -> tuple[float, float]:
+def current_offset(
+    current: tuple[float, float], duration_s: float
+) -> tuple[float, float]:
     """Return the horizontal surface offset (east, north) drift causes.
 
     With a constant current and total dive time ``duration_s``, a target fixed

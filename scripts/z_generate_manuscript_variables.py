@@ -20,7 +20,7 @@ from pathlib import Path
 _PACKAGE_ROOT = Path(__file__).resolve().parent.parent
 _SRC = _PACKAGE_ROOT / "src"
 if str(_SRC) not in sys.path:
-    sys.path.insert(0, str(_SRC))  # noqa: E402
+    sys.path.insert(0, str(_SRC))
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -39,7 +39,9 @@ def main(argv: list[str] | None = None) -> int:
     (out_dir / "manuscript_variables.json").write_text(
         json.dumps(variables, sort_keys=True, indent=2), encoding="utf-8"
     )
-    manuscript_variables.resolve_manuscript_tree(variables, strict=True, output_dir=output_root / "manuscript")
+    manuscript_variables.resolve_manuscript_tree(
+        variables, strict=True, output_dir=output_root / "manuscript"
+    )
     rendered = figures.render_all(figure_dir=output_root / "figures")
     print(f"wrote {len(variables)} tokens -> {out_dir / 'manuscript_variables.json'}")
     print(f"figure paths: {[str(p) for p in rendered]}")

@@ -1,6 +1,7 @@
 """Tests for the mission adapter: protocol conformance, gadgets, full flow."""
 
-from bond_api import GadgetRegistry, MissionProvider as ProtocolProvider
+from bond_api import GadgetRegistry
+from bond_api import MissionProvider as ProtocolProvider
 from bond_api.protocol import ReconRequest, run_mission
 
 from for_your_eyes_only import mission
@@ -23,6 +24,27 @@ def test_brief_declares_mission():
     assert len(brief.assets) == 1
     assert brief.assets[0].kind == "escrow"
     assert len(brief.constraints) == 2
+
+
+def test_brief_does_not_publish_a_key_verifying_digest():
+    """The public brief carries no fingerprint that verifies a key guess."""
+    brief = MissionProvider().brief()
+    payload = brief.assets[0].payload
+    assert "fingerprint" not in payload
+    assert not any(
+        isinstance(value, str) and len(value) == 64 for value in payload.values()
+    )
+
+
+def test_canonical_key_is_drawn_from_the_full_field():
+    """The escrowed key is not confined to a brute-forceable 32-bit space."""
+    from for_your_eyes_only.key_escrow import KEY_BOUND, PRIME
+    from for_your_eyes_only.mission import canonical_mission
+
+    assert KEY_BOUND == PRIME
+    key = canonical_mission().released_key
+    assert 0 < key < PRIME
+    assert key.bit_length() > 32
 
 
 def test_recon_returns_findings():
@@ -82,7 +104,9 @@ def test_plan_states_the_erasure_geometry_the_right_way_round():
     of four stored) — printed verbatim by `scripts/plan.py` with no gate on it.
     """
     provider = MissionProvider()
-    step = next(s for s in provider.plan(provider.brief()).steps if s.name == "key_recovery")
+    step = next(
+        s for s in provider.plan(provider.brief()).steps if s.name == "key_recovery"
+    )
     data, _, code = str(step.params["code"]).partition("-of-")
     assert int(data) == mission.RECOVERY_DATA_SYMBOLS
     assert int(code) == mission.RECOVERY_CODE_SYMBOLS
@@ -110,14 +134,24 @@ def test_mission_success_is_derived_and_can_be_false():
 
     degradations = [
         dataclasses.replace(good, fingerprint_match=False),
-        dataclasses.replace(good, recovery_recovered=tuple(v + 1 for v in good.recovery_recovered)),
-        dataclasses.replace(good, retrieval=dataclasses.replace(good.retrieval, target_reachable=False)),
-        dataclasses.replace(good, route=dataclasses.replace(good.route, path=("corfu", "paxi"))),
+        dataclasses.replace(
+            good, recovery_recovered=tuple(v + 1 for v in good.recovery_recovered)
+        ),
+        dataclasses.replace(
+            good, retrieval=dataclasses.replace(good.retrieval, target_reachable=False)
+        ),
+        dataclasses.replace(
+            good, route=dataclasses.replace(good.route, path=("corfu", "paxi"))
+        ),
         dataclasses.replace(good, fire=dataclasses.replace(good.fire, feasible=False)),
-        dataclasses.replace(good, link_budget=dataclasses.replace(good.link_budget, closes=False)),
+        dataclasses.replace(
+            good, link_budget=dataclasses.replace(good.link_budget, closes=False)
+        ),
     ]
     for i, degraded in enumerate(degradations):
-        assert mission_succeeded(degraded) is False, f"degradation {i} did not flip the verdict"
+        assert mission_succeeded(degraded) is False, (
+            f"degradation {i} did not flip the verdict"
+        )
 
 
 def test_debrief_carries_lessons():

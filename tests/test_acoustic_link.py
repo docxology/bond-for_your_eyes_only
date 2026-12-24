@@ -48,9 +48,9 @@ def test_geometric_spreading_exponent_is_what_the_label_says():
         return ac.transmission_loss(range_m, 15.0, spreading=spreading) - absorption
 
     # Spherical: 20 dB per decade, and exactly 20*log10(r).
-    assert geometric(10_000.0, ac.SPHERICAL_SPREADING) - geometric(1_000.0, ac.SPHERICAL_SPREADING) == pytest.approx(
-        20.0
-    )
+    assert geometric(10_000.0, ac.SPHERICAL_SPREADING) - geometric(
+        1_000.0, ac.SPHERICAL_SPREADING
+    ) == pytest.approx(20.0)
     assert geometric(1_000.0, ac.SPHERICAL_SPREADING) == pytest.approx(60.0)
     # Cylindrical: 10 dB per decade, and exactly 10*log10(r).
     assert geometric(10_000.0, ac.CYLINDRICAL_SPREADING) - geometric(
@@ -87,7 +87,9 @@ def test_mission_link_noise_is_computed_from_the_declared_sea_state():
 
     assert ATAC_LINK.noise_level_db == pytest.approx(ac.noise_level(ATAC_SEA_STATE))
     # And the binding is load-bearing: a different sea state is a different NL.
-    assert ac.noise_level(ATAC_SEA_STATE + 1.0) != pytest.approx(ATAC_LINK.noise_level_db)
+    assert ac.noise_level(ATAC_SEA_STATE + 1.0) != pytest.approx(
+        ATAC_LINK.noise_level_db
+    )
 
 
 def test_received_snr_decreases_with_range():
@@ -140,7 +142,11 @@ def test_link_validation():
 
 def test_canonical_mission_link_closes():
     """The mission's canonical link closes at its operating range with margin."""
-    from for_your_eyes_only.mission import ATAC_LINK, ATAC_LINK_RANGE_M, canonical_mission
+    from for_your_eyes_only.mission import (
+        ATAC_LINK,
+        ATAC_LINK_RANGE_M,
+        canonical_mission,
+    )
 
     sc = canonical_mission()
     assert sc.link_budget.closes is True

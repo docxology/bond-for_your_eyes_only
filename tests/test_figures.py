@@ -82,9 +82,13 @@ def test_dive_profile_series_traces_the_staged_ascent():
 
     ascent_depths = depths[3:]
     # Every intermediate stop depth appears, in order, and only the last is 0.
-    assert ascent_depths == pytest.approx([s.depth for s in profile.ascent_stages[1:]] + [0.0])
+    assert ascent_depths == pytest.approx(
+        [s.depth for s in profile.ascent_stages[1:]] + [0.0]
+    )
     assert ascent_depths[0] == pytest.approx(42.0 - uw.STOP_INTERVAL)
-    assert all(d > 0.0 for d in ascent_depths[:-1]), "ascent must not jump to the surface early"
+    assert all(d > 0.0 for d in ascent_depths[:-1]), (
+        "ascent must not jump to the surface early"
+    )
     assert ascent_depths[-1] == 0.0
 
     # The plotted climb rate is at most the coded ASCENT_RATE: a stage climbs
@@ -98,5 +102,9 @@ def test_dive_profile_series_traces_the_staged_ascent():
         dt = times[3 + i] - times[2 + i]
         drop = depths[2 + i] - ascent_depths[i]
         rates.append(drop / dt)
-    assert all(0.0 < rate <= uw.ASCENT_RATE + 1e-9 for rate in rates), "ascent must never exceed the coded rate"
-    assert min(rates) < uw.ASCENT_RATE - 1e-9, "decompression holds must flatten at least one ascent stage"
+    assert all(0.0 < rate <= uw.ASCENT_RATE + 1e-9 for rate in rates), (
+        "ascent must never exceed the coded rate"
+    )
+    assert min(rates) < uw.ASCENT_RATE - 1e-9, (
+        "decompression holds must flatten at least one ascent stage"
+    )

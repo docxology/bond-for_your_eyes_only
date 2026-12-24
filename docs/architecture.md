@@ -40,8 +40,10 @@ key by Lagrange interpolation at `x = 0`; fewer than `k` reveal nothing.
 
 Also provides:
 
-- `commit_share` / `verify_share` — a share is committed as `g^y mod p`, so a
-  share tampered with during custody is rejected before it can be used.
+- `commit_share` / `verify_share` — a share is committed as `g^{H(x, y)} mod p`,
+  where `g` is a verified primitive root and `H` is a domain-separated SHA-256
+  digest binding both coordinates, so a share tampered with during custody is
+  rejected before it can be used.
 - `custody_chain_hash` / `generate_custody_transfer` / `custody_chain_for` /
   `custody_chain_is_consistent` — a SHA-256 hash-chained ledger of handoffs,
   making custody auditable and append-only. The mission binds a real chain
@@ -50,8 +52,8 @@ Also provides:
 - `create_escrow` / `release_key` — the high-level API. `release_key` verifies
   each share against its commitment, reconstructs, then confirms the result
   reproduces the escrow's stored key fingerprint.
-- `KEY_BOUND` — the exclusive upper bound (`2^32`) for a seed-derived key, kept
-  well inside the field.
+- `KEY_BOUND` — the exclusive upper bound (`PRIME`) for a seed-derived key, so
+  the key is drawn over the whole multiplicative field.
 
 ### `key_recovery.py` — erasure-coded survival
 
@@ -165,7 +167,7 @@ consumes, whose public shape is frozen:
 
 | Stage | Returns | What ATAC does |
 |---|---|---|
-| `brief()` | `MissionBrief` | Declares the recovery objectives, the escrow asset (threshold, share count, fingerprint), and the determinism/quorum constraints |
+| `brief()` | `MissionBrief` | Declares the recovery objectives, the escrow asset (threshold, share count), and the determinism/quorum constraints — never a key-verifying digest |
 | `recon(ReconRequest)` | `ReconReport` | Findings on the goal, the escrow's quorum geometry, the constraints, and route availability |
 | `plan(MissionBrief)` | `MissionPlan` | Six ordered `Step`s: `escrow_release`, `key_recovery`, `underwater_retrieval`, `island_routing`, `targeting`, `acoustic_link` |
 | `execute(MissionPlan)` | `MissionOutcome` | Runs each step against the domain modules, returns a result block per step plus `Provenance` (version, seed, input hash, zero wall time) |

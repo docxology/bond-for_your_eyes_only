@@ -46,7 +46,9 @@ def declared() -> dict[str, Any]:
     """The ``mission:`` block declared in docs/manuscript/config.yaml."""
     config = mv.load_manuscript_config(CONFIG_PATH)
     block = config["mission"]
-    assert isinstance(block, dict) and block, "config.yaml must declare a non-empty mission block"
+    assert isinstance(block, dict) and block, (
+        "config.yaml must declare a non-empty mission block"
+    )
     return block
 
 
@@ -83,12 +85,16 @@ def test_acoustic_block_matches_mission_constants(declared: dict[str, Any]) -> N
     acoustic = declared["acoustic"]
     assert acoustic["frequency_khz"] == pytest.approx(mission.ATAC_LINK.frequency_khz)
     assert acoustic["range_m"] == pytest.approx(mission.ATAC_LINK_RANGE_M)
-    assert acoustic["detection_threshold_db"] == pytest.approx(mission.ATAC_LINK.detection_threshold_db)
+    assert acoustic["detection_threshold_db"] == pytest.approx(
+        mission.ATAC_LINK.detection_threshold_db
+    )
     assert acoustic["sea_state"] == pytest.approx(mission.ATAC_SEA_STATE)
     assert acoustic["spreading"] == pytest.approx(mission.ATAC_LINK.spreading)
     # The declared sea state is the one the noise term is actually computed
     # from — not a decorative number sitting beside a hand-typed dB literal.
-    assert mission.ATAC_LINK.noise_level_db == pytest.approx(ac.noise_level(acoustic["sea_state"]))
+    assert mission.ATAC_LINK.noise_level_db == pytest.approx(
+        ac.noise_level(acoustic["sea_state"])
+    )
 
 
 def test_underwater_block_matches_planner_defaults(declared: dict[str, Any]) -> None:

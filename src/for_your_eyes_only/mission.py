@@ -119,23 +119,23 @@ ATAC_LINK_RANGE_M = 3500.0
 
 #: The ATAC key to escrow (derived deterministically from the seed).
 def _atan_key(rng: random.Random) -> int:
-    # A "lost key" recovered from a wreck: derive a stable value from the seed.
+    # A "lost key" recovered from a wreck: derive a stable value from the seed
+    # over the whole multiplicative field, not a small brute-forceable range.
     return rng.randrange(1, key_escrow.KEY_BOUND)
 
 
-def key_fingerprint(key: int) -> str:
-    """Return the SHA-256 fingerprint an escrow binds a key to.
-
-    Exposed so the mission can *re-derive* the fingerprint of a released key
-    and compare it against the escrow, rather than asserting a match.
-    """
-    return hashlib.sha256(str(key).encode("utf-8")).hexdigest()
+#: Re-exported so the mission can *re-derive* a released key's fingerprint and
+#: compare it against the escrow, rather than asserting a match. The digest is
+#: domain-separated and internal: the mission brief never publishes it.
+key_fingerprint = key_escrow.key_fingerprint
 
 
 #: The escrow state this mission operates on (typed; built once, immutable).
 #: The custody ledger over the custodians is bound to the escrow at creation,
 #: so the audit trail the escrow advertises is actually carried by it.
-_ATAN_CUSTODY_CHAIN: tuple[key_escrow.CustodyTransfer, ...] = key_escrow.custody_chain_for(CUSTODIANS)
+_ATAN_CUSTODY_CHAIN: tuple[key_escrow.CustodyTransfer, ...] = (
+    key_escrow.custody_chain_for(CUSTODIANS)
+)
 _ATAN_ESCROW: key_escrow.EscrowState = key_escrow.create_escrow(
     _atan_key(random.Random(MISSION_SEED)),
     threshold=ESCROW_THRESHOLD,
@@ -163,7 +163,9 @@ def build_gadgets() -> dict[str, object]:
         "targeting": targeting.intercept_solution,
         "encode_erasure": key_recovery.encode_erasure,
         "recover_erasure": key_recovery.recover_erasure,
-        "erasure_code": key_recovery.ErasureCode(RECOVERY_DATA_SYMBOLS, RECOVERY_CODE_SYMBOLS),
+        "erasure_code": key_recovery.ErasureCode(
+            RECOVERY_DATA_SYMBOLS, RECOVERY_CODE_SYMBOLS
+        ),
         "acoustic_link": ATAC_LINK,
         "compute_link_budget": acoustic_link.compute_link_budget,
     }
@@ -220,15 +222,24 @@ class CanonicalMission:
 
 def canonical_mission() -> CanonicalMission:
     """Compute the deterministic ATAC mission outputs as typed domain objects."""
-    escrow_key = key_escrow.release_key(_ATAN_ESCROW, tuple(range(_ATAN_ESCROW.threshold)))
-    recovery_code = key_recovery.ErasureCode(RECOVERY_DATA_SYMBOLS, RECOVERY_CODE_SYMBOLS)
-    data = tuple((escrow_key + i) % key_recovery.ERASURE_PRIME for i in range(RECOVERY_DATA_SYMBOLS))
+    escrow_key = key_escrow.release_key(
+        _ATAN_ESCROW, tuple(range(_ATAN_ESCROW.threshold))
+    )
+    recovery_code = key_recovery.ErasureCode(
+        RECOVERY_DATA_SYMBOLS, RECOVERY_CODE_SYMBOLS
+    )
+    data = tuple(
+        (escrow_key + i) % key_recovery.ERASURE_PRIME
+        for i in range(RECOVERY_DATA_SYMBOLS)
+    )
     encoded = key_recovery.encode_erasure(data, recovery_code)
     recovered = key_recovery.recover_erasure(encoded, recovery_code)
     planner = underwater_retrieval.RetrievalPlanner()
     retrieval = planner.plan()
     graph = island_routing.build_ionian_graph()
-    route = island_routing.plan_route(graph, ROUTE_ORIGIN, ROUTE_DESTINATION, risk_weight=ROUTE_RISK_WEIGHT)
+    route = island_routing.plan_route(
+        graph, ROUTE_ORIGIN, ROUTE_DESTINATION, risk_weight=ROUTE_RISK_WEIGHT
+    )
     fire = targeting.intercept_solution(
         target_range_m=4000.0,
         target_bearing_deg=45.0,
@@ -243,8 +254,12 @@ def canonical_mission() -> CanonicalMission:
         escrow_threshold=_ATAN_ESCROW.threshold,
         escrow_num_shares=_ATAN_ESCROW.num_shares,
         custody_chain=_ATAN_ESCROW.custody_chain,
-        custody_chain_ok=key_escrow.custody_chain_is_consistent(_ATAN_ESCROW.custody_chain),
-        custody_tip=_ATAN_ESCROW.custody_chain[-1].chain_hash if _ATAN_ESCROW.custody_chain else "",
+        custody_chain_ok=key_escrow.custody_chain_is_consistent(
+            _ATAN_ESCROW.custody_chain
+        ),
+        custody_tip=_ATAN_ESCROW.custody_chain[-1].chain_hash
+        if _ATAN_ESCROW.custody_chain
+        else "",
         recovery_code=recovery_code,
         recovery_data=data,
         recovery_encoded=encoded,
@@ -288,7 +303,7 @@ def mission_succeeded(scenario: CanonicalMission) -> bool:
     )
 
 
-class MissionProvider:  # noqa: N801 — class name fixed by the discovery contract
+class MissionProvider:
     """Deterministic ATAC mission provider implementing the frozen protocol."""
 
     film = SLUG
@@ -311,14 +326,16 @@ class MissionProvider:  # noqa: N801 — class name fixed by the discovery contr
                     payload={
                         "threshold": escrow.threshold,
                         "num_shares": escrow.num_shares,
-                        "fingerprint": escrow.key_fingerprint,
                     },
                 ),
             ),
             constraints=(
-                Constraint(kind="determinism", detail="fixed seed, no wall-clock reliance"),
                 Constraint(
-                    kind="quorum", detail=f"release requires {escrow.threshold} of {escrow.num_shares} custodians"
+                    kind="determinism", detail="fixed seed, no wall-clock reliance"
+                ),
+                Constraint(
+                    kind="quorum",
+                    detail=f"release requires {escrow.threshold} of {escrow.num_shares} custodians",
                 ),
             ),
         )
@@ -331,9 +348,14 @@ class MissionProvider:  # noqa: N801 — class name fixed by the discovery contr
                 Finding(label="goal", detail=request.goal),
                 Finding(
                     label="escrow",
-                    detail=(f"key escrowed under {escrow.num_shares} custodians, quorum {escrow.threshold}"),
+                    detail=(
+                        f"key escrowed under {escrow.num_shares} custodians, quorum {escrow.threshold}"
+                    ),
                 ),
-                Finding(label="constraints", detail="deterministic execution; no external calls"),
+                Finding(
+                    label="constraints",
+                    detail="deterministic execution; no external calls",
+                ),
                 Finding(
                     label="routing",
                     detail="ionian island graph available for insertion planning",
@@ -350,7 +372,11 @@ class MissionProvider:  # noqa: N801 — class name fixed by the discovery contr
                     action="release_key",
                     params={"quorum": ESCROW_THRESHOLD, "asset": brief.assets[0].name},
                 ),
-                Step(name="key_recovery", action="recover_erasure", params={"code": recovery_code_label()}),
+                Step(
+                    name="key_recovery",
+                    action="recover_erasure",
+                    params={"code": recovery_code_label()},
+                ),
                 Step(
                     name="underwater_retrieval",
                     action="retrieval_planner.plan",
@@ -361,11 +387,18 @@ class MissionProvider:  # noqa: N801 — class name fixed by the discovery contr
                     action="plan_route",
                     params={"origin": ROUTE_ORIGIN, "destination": ROUTE_DESTINATION},
                 ),
-                Step(name="targeting", action="intercept_solution", params={"weapon_speed_ms": 45.0}),
+                Step(
+                    name="targeting",
+                    action="intercept_solution",
+                    params={"weapon_speed_ms": 45.0},
+                ),
                 Step(
                     name="acoustic_link",
                     action="compute_link_budget",
-                    params={"range_m": ATAC_LINK_RANGE_M, "frequency_khz": ATAC_LINK.frequency_khz},
+                    params={
+                        "range_m": ATAC_LINK_RANGE_M,
+                        "frequency_khz": ATAC_LINK.frequency_khz,
+                    },
                 ),
             )
         )
