@@ -9,7 +9,16 @@ from for_your_eyes_only import island_routing as ir
 
 def test_build_ionian_graph_has_nodes():
     graph = ir.build_ionian_graph()
-    for node in ("corfu", "paxi", "lefkada", "ithaca", "kefalonia", "zakynthos", "wreck_site", "mainland"):
+    for node in (
+        "corfu",
+        "paxi",
+        "lefkada",
+        "ithaca",
+        "kefalonia",
+        "zakynthos",
+        "wreck_site",
+        "mainland",
+    ):
         assert graph.has_node(node)
     # every node has at least one neighbour
     for node in graph.nodes:
@@ -50,10 +59,16 @@ def test_astar_admissible_across_every_pair():
         for destination in sorted(graph.nodes):
             if origin == destination:
                 continue
-            astar = ir.plan_route(graph, origin, destination, risk_weight=1.0, use_astar=True)
-            dijkstra = ir.plan_route(graph, origin, destination, risk_weight=1.0, use_astar=False)
+            astar = ir.plan_route(
+                graph, origin, destination, risk_weight=1.0, use_astar=True
+            )
+            dijkstra = ir.plan_route(
+                graph, origin, destination, risk_weight=1.0, use_astar=False
+            )
             assert astar.path == dijkstra.path, f"{origin}->{destination} differs"
-            assert astar.total_cost == pytest.approx(dijkstra.total_cost), f"{origin}->{destination} cost differs"
+            assert astar.total_cost == pytest.approx(dijkstra.total_cost), (
+                f"{origin}->{destination} cost differs"
+            )
 
 
 def _two_option_graph() -> ir.IslandGraph:
@@ -114,7 +129,9 @@ def test_ionian_graph_route_is_risk_invariant():
     for origin, destination in pairs:
         low = ir.plan_route(graph, origin, destination, risk_weight=0.0)
         high = ir.plan_route(graph, origin, destination, risk_weight=50.0)
-        assert low.path == high.path, f"{origin}->{destination} route changed with risk weight"
+        assert low.path == high.path, (
+            f"{origin}->{destination} route changed with risk weight"
+        )
         # Cost still responds to the weight even where the path does not.
         assert high.total_cost > low.total_cost
 

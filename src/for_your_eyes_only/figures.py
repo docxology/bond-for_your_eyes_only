@@ -26,9 +26,14 @@ import matplotlib
 matplotlib.use("Agg")  # headless; deterministic render
 
 import matplotlib.axes
-import matplotlib.pyplot as plt  # noqa: E402
+import matplotlib.pyplot as plt
 
-from for_your_eyes_only import acoustic_link, island_routing, targeting, underwater_retrieval
+from for_your_eyes_only import (
+    acoustic_link,
+    island_routing,
+    targeting,
+    underwater_retrieval,
+)
 from for_your_eyes_only.mission import ATAC_LINK, ATAC_LINK_RANGE_M
 
 #: Canonical figures output directory (under the package ``output/`` tree).
@@ -48,14 +53,22 @@ def render_island_graph(
     risk_weight: float = 1.0,
 ) -> Path:
     """Render the Ionian island graph with the planned insertion route."""
-    dest = Path(output_path) if output_path is not None else DEFAULT_FIGURE_DIR / "island_graph.png"
+    dest = (
+        Path(output_path)
+        if output_path is not None
+        else DEFAULT_FIGURE_DIR / "island_graph.png"
+    )
     dest.parent.mkdir(parents=True, exist_ok=True)
 
     graph = island_routing.build_ionian_graph()
-    route = island_routing.plan_route(graph, origin, destination, risk_weight=risk_weight)
+    route = island_routing.plan_route(
+        graph, origin, destination, risk_weight=risk_weight
+    )
 
     fig, ax = plt.subplots(figsize=(8, 6))
-    route_set = set(zip(route.path, route.path[1:])) | set(zip(route.path[1:], route.path))
+    route_set = set(zip(route.path, route.path[1:])) | set(
+        zip(route.path[1:], route.path)
+    )
     for node, edges in graph.adjacency.items():
         nx, ny = graph.nodes[node]
         for edge in edges:
@@ -70,7 +83,9 @@ def render_island_graph(
         ax.plot(x, y, "o", color=colour, ms=8, zorder=5)
         ax.annotate(node, (x, y), textcoords="offset points", xytext=(6, 6), fontsize=9)
 
-    ax.set_title(f"For Your Eyes Only — Ionian insertion route: {origin} -> {destination}")
+    ax.set_title(
+        f"For Your Eyes Only — Ionian insertion route: {origin} -> {destination}"
+    )
     _label(ax)
     ax.grid(True, alpha=0.3)
     fig.tight_layout()
@@ -116,7 +131,11 @@ def render_dive_profile(
     wreck_depth: float = underwater_retrieval.DEFAULT_WRECK_DEPTH,
 ) -> Path:
     """Render the underwater retrieval dive depth-vs-time profile."""
-    dest = Path(output_path) if output_path is not None else DEFAULT_FIGURE_DIR / "dive_profile.png"
+    dest = (
+        Path(output_path)
+        if output_path is not None
+        else DEFAULT_FIGURE_DIR / "dive_profile.png"
+    )
     dest.parent.mkdir(parents=True, exist_ok=True)
 
     planner = underwater_retrieval.RetrievalPlanner(wreck_depth=wreck_depth)
@@ -139,7 +158,7 @@ def render_dive_profile(
         ha="left",
         va="top",
         fontsize=9,
-        bbox=dict(boxstyle="round", fc="white", alpha=0.8),
+        bbox={"boxstyle": "round", "fc": "white", "alpha": 0.8},
     )
     ax.grid(True, alpha=0.3)
     fig.tight_layout()
@@ -158,7 +177,11 @@ def render_targeting_geometry(
     weapon_speed_ms: float = 45.0,
 ) -> Path:
     """Render the fire-control intercept geometry for the ATAC targeting solution."""
-    dest = Path(output_path) if output_path is not None else DEFAULT_FIGURE_DIR / "targeting_geometry.png"
+    dest = (
+        Path(output_path)
+        if output_path is not None
+        else DEFAULT_FIGURE_DIR / "targeting_geometry.png"
+    )
     dest.parent.mkdir(parents=True, exist_ok=True)
 
     solution = targeting.intercept_solution(
@@ -180,9 +203,25 @@ def render_targeting_geometry(
     # line of sight from launcher (0,0) to target
     ax.plot([0, tx], [0, ty], color="#2980b9", lw=2, label="line of sight")
     # weapon course vector (scaled)
-    ax.arrow(0, 0, w_east * 20, w_north * 20, head_width=80, color="#c0392b", label="weapon course")
+    ax.arrow(
+        0,
+        0,
+        w_east * 20,
+        w_north * 20,
+        head_width=80,
+        color="#c0392b",
+        label="weapon course",
+    )
     # target velocity vector
-    ax.arrow(tx, ty, t_east * 250, t_north * 250, head_width=80, color="#27ae60", label="target velocity")
+    ax.arrow(
+        tx,
+        ty,
+        t_east * 250,
+        t_north * 250,
+        head_width=80,
+        color="#27ae60",
+        label="target velocity",
+    )
     ax.plot([tx], [ty], "o", color="#e74c3c", ms=10, zorder=5)
     ax.plot([0], [0], "o", color="#2c3e50", ms=10, zorder=5)
     ax.annotate("launcher", (0, 0), xytext=(8, 8), textcoords="offset points")
@@ -190,7 +229,9 @@ def render_targeting_geometry(
 
     feasible = solution.feasible
     fe_label = "feasible" if feasible else "not feasible (closest approach shown)"
-    ax.set_title(f"ATAC fire-control intercept — lead angle {solution.lead_angle_deg:.2f}° ({fe_label})")
+    ax.set_title(
+        f"ATAC fire-control intercept — lead angle {solution.lead_angle_deg:.2f}° ({fe_label})"
+    )
     ax.set_xlabel("East (m)")
     ax.set_ylabel("North (m)")
     ax.legend(fontsize=8, loc="best")
@@ -209,7 +250,11 @@ def render_acoustic_link(
     range_m: float = ATAC_LINK_RANGE_M,
 ) -> Path:
     """Render the underwater acoustic link SNR-vs-range curve and closure point."""
-    dest = Path(output_path) if output_path is not None else DEFAULT_FIGURE_DIR / "acoustic_link.png"
+    dest = (
+        Path(output_path)
+        if output_path is not None
+        else DEFAULT_FIGURE_DIR / "acoustic_link.png"
+    )
     dest.parent.mkdir(parents=True, exist_ok=True)
 
     link = link if link is not None else ATAC_LINK
@@ -222,7 +267,13 @@ def render_acoustic_link(
 
     fig, ax = plt.subplots(figsize=(8, 5))
     ax.plot([r / 1000.0 for r in ranges], snr_curve, color="#2980b9", lw=2)
-    ax.axhline(link.detection_threshold_db, color="#c0392b", ls="--", alpha=0.8, label="detection threshold")
+    ax.axhline(
+        link.detection_threshold_db,
+        color="#c0392b",
+        ls="--",
+        alpha=0.8,
+        label="detection threshold",
+    )
     op_snr = acoustic_link.received_snr(link, range_m)
     ax.plot(
         [range_m / 1000.0],
@@ -233,7 +284,13 @@ def render_acoustic_link(
         zorder=5,
         label=f"operating ({range_m / 1000:.1f} km, {op_snr:.1f} dB)",
     )
-    ax.axvline(max_range / 1000.0, color="#8e44ad", ls=":", alpha=0.7, label=f"max range {max_range / 1000:.1f} km")
+    ax.axvline(
+        max_range / 1000.0,
+        color="#8e44ad",
+        ls=":",
+        alpha=0.7,
+        label=f"max range {max_range / 1000:.1f} km",
+    )
     ax.set_title(f"ATAC underwater acoustic link budget ({link.frequency_khz:.0f} kHz)")
     ax.set_xlabel("Range (km)")
     ax.set_ylabel("Received SNR (dB)")

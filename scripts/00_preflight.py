@@ -13,13 +13,14 @@ from pathlib import Path
 _PACKAGE_ROOT = Path(__file__).resolve().parent.parent
 _SRC = _PACKAGE_ROOT / "src"
 if str(_SRC) not in sys.path:
-    sys.path.insert(0, str(_SRC))  # noqa: E402
+    sys.path.insert(0, str(_SRC))
 
 
 def main(argv: list[str] | None = None) -> int:
     import os as _os
 
     from bond_api.protocol import MissionProvider, ReconRequest, run_mission
+
     from for_your_eyes_only import underwater_retrieval as uw
     from for_your_eyes_only.mission import MissionProvider as ATACProvider
 
@@ -33,7 +34,9 @@ def main(argv: list[str] | None = None) -> int:
     debrief = run_mission(provider, ReconRequest(goal="recover the lost ATAC device"))
     verdicts.append(("mission_success", debrief.outcome.success))
     results = debrief.outcome.results
-    verdicts.append(("escrow_released", results["escrow_release"]["fingerprint_match"] is True))
+    verdicts.append(
+        ("escrow_released", results["escrow_release"]["fingerprint_match"] is True)
+    )
 
     # Routing produces a connected insertion route.
     route = results["island_routing"]
@@ -47,15 +50,21 @@ def main(argv: list[str] | None = None) -> int:
     # bottom time (mirroring the SOURCE_DATE_EPOCH precedent) so a test can
     # drive the verdict red without a mocking framework.
     seam = _os.environ.get("ATAC_PREFLIGHT_BOTTOM_TIME_S")
-    bottom_time = float(seam) if seam is not None else uw.RetrievalPlanner().bottom_time_s
+    bottom_time = (
+        float(seam) if seam is not None else uw.RetrievalPlanner().bottom_time_s
+    )
     planner = uw.RetrievalPlanner(bottom_time_s=bottom_time)
     plan = planner.plan()
     verdicts.append(("target_reachable", plan.target_reachable is True))
-    verdicts.append(("finite_dive_time", 0.0 < plan.total_time_s <= uw.MAX_TOTAL_DIVE_TIME_S))
+    verdicts.append(
+        ("finite_dive_time", 0.0 < plan.total_time_s <= uw.MAX_TOTAL_DIVE_TIME_S)
+    )
 
     # Custody chain: the escrow carries a real handoff ledger and it verifies
     # (recomputed in the mission, surfaced here as a pass/fail verdict).
-    verdicts.append(("custody_chain", results["escrow_release"]["custody_chain_ok"] is True))
+    verdicts.append(
+        ("custody_chain", results["escrow_release"]["custody_chain_ok"] is True)
+    )
 
     for name, ok in verdicts:
         print(f"[{'PASS' if ok else 'FAIL'}] {name}")

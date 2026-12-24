@@ -25,8 +25,9 @@ Custody is an audited concern here, not decoration: the escrow carries a
 well-formedness is recomputed ({{RESULT_CUSTODY_OK}}) and whose tip hash is
 {{RESULT_CUSTODY_TIP}}.
 
-That confirmation is *re-derived*, not asserted: the SHA-256 fingerprint of the
-released key is recomputed and compared against the one the escrow stored. This
+That confirmation is *re-derived*, not asserted: the domain-separated SHA-256
+fingerprint of the released key is recomputed and compared against the one the
+escrow stored. This
 matters because the preflight check treats the same value as a pass/fail
 verdict — had it been a stapled literal, the verdict could never have failed
 and would have reported success regardless of what release returned.

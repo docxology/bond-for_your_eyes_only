@@ -48,8 +48,8 @@ worktree resolves locally with no sibling checkout.
 - **A constant change moves its mirrors.** `docs/manuscript/config.yaml`'s `mission:` block is pinned to the
   `mission.py` constants by `test_config_consistency.py` — change one and change the other.
 
-## What is absent here
+## Continuous integration
 
-No CI: this repository carries no `.github/` directory, so nothing runs the suite unless a person or a
-lane invokes it. There is also no recorded baseline file — the suite prints what it measured, and the
-root guide's checklist says where that goes.
+`.github/workflows/ci.yml` runs the documented gates (tests + coverage, ruff check, ruff format check,
+mypy, and preflight) on pushes and pull requests. There is no recorded baseline file — the suite prints
+what it measured, and the root guide's checklist says where that goes.

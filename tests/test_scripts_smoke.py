@@ -105,7 +105,11 @@ def test_extra_cli_args_are_ignored():
 
 
 def _tree_bytes(root: Path) -> dict[str, bytes]:
-    return {str(p.relative_to(root)): p.read_bytes() for p in sorted(root.rglob("*")) if p.is_file()}
+    return {
+        str(p.relative_to(root)): p.read_bytes()
+        for p in sorted(root.rglob("*"))
+        if p.is_file()
+    }
 
 
 def test_regenerating_the_artifact_tree_is_byte_identical(tmp_path):
@@ -119,7 +123,9 @@ def test_regenerating_the_artifact_tree_is_byte_identical(tmp_path):
     """
     first, second = tmp_path / "run_a", tmp_path / "run_b"
     for root in (first, second):
-        proc = _run_script("z_generate_manuscript_variables.py", "--output-root", str(root))
+        proc = _run_script(
+            "z_generate_manuscript_variables.py", "--output-root", str(root)
+        )
         assert proc.returncode == 0, proc.stdout + proc.stderr
 
     a, b = _tree_bytes(first), _tree_bytes(second)
@@ -142,15 +148,19 @@ def test_no_wall_clock_value_reaches_a_persisted_artifact(tmp_path):
 
     config = mv.load_manuscript_config(PACKAGE_ROOT / "docs/manuscript/config.yaml")
     declared = str(config["paper"]["date"])
-    today = _dt.datetime.now(_dt.timezone.utc).date().isoformat()
+    today = _dt.datetime.now(_dt.UTC).date().isoformat()
     if today == declared:
-        pytest.skip("declared paper.date is today; the control cannot distinguish the two")
+        pytest.skip(
+            "declared paper.date is today; the control cannot distinguish the two"
+        )
 
     root = tmp_path / "run"
     proc = _run_script("z_generate_manuscript_variables.py", "--output-root", str(root))
     assert proc.returncode == 0, proc.stdout + proc.stderr
     hits = [name for name, blob in _tree_bytes(root).items() if today.encode() in blob]
-    assert hits == [], f"wall-clock date {today} leaked into persisted artifacts: {hits}"
+    assert hits == [], (
+        f"wall-clock date {today} leaked into persisted artifacts: {hits}"
+    )
     # ...and the deterministic stamp really is in there, so the check above is
     # not passing merely because no date is written at all.
     assert any(declared.encode() in blob for blob in _tree_bytes(root).values())
@@ -173,7 +183,9 @@ def test_source_date_epoch_overrides_the_declared_date(tmp_path):
         env={**os.environ, "SOURCE_DATE_EPOCH": "1000000000"},
     )
     assert proc.returncode == 0, proc.stdout + proc.stderr
-    data = json.loads((root / "data" / "manuscript_variables.json").read_text(encoding="utf-8"))
+    data = json.loads(
+        (root / "data" / "manuscript_variables.json").read_text(encoding="utf-8")
+    )
     assert data["SOURCE_DATE"] == "2001-09-09T01:46:40+00:00"
 
 

@@ -21,10 +21,12 @@ $$f(x) = \sum_{i=1}^{k} f(x_i) \prod_{j \neq i} \frac{x - x_j}{x_i - x_j} \pmod{
 while fewer than $k$ shares reveal nothing about the key. The mission uses
 $n = ${{RESULT_ESCROW_SHARES}} shares and a quorum $k = ${{RESULT_ESCROW_THRESHOLD}}.
 
-**Verification.** Each share $(x_i, y_i)$ is committed as $g^{y_i} \bmod p$
-for a primitive root $g$; any party holding a claimed share can verify it
-against the commitment, so a share tampered with during custody is rejected
-before release.
+**Verification.** Each share $(x_i, y_i)$ is committed as
+$g^{H(x_i, y_i)} \bmod p$, where $g$ has full multiplicative order $p - 1$
+modulo $p$ and $H$ is a domain-separated SHA-256 digest of both coordinates.
+Any party holding a claimed share can verify it against the commitment, so a
+share tampered with in either coordinate during custody is rejected before
+release.
 
 **Custody.** Handoffs are recorded in a SHA-256 hash-chained ledger, binding
 the whole custody history append-only. The canonical mission **carries** one: a
@@ -36,9 +38,10 @@ the advertised audit trail is not an empty field.
 **Release.** Release reconstructs the key from a verified quorum and confirms
 it reproduces the escrow's key fingerprint. The recovered key is
 {{RESULT_ESCROW_KEY}} (matches fingerprint: {{RESULT_RECOVERED_MATCH}}). The
-match is obtained by recomputing $\mathrm{SHA\text{-}256}(k)$ over the released
-key and comparing it to the stored fingerprint, so the reported value is a
-measurement rather than a restatement of an intention.
+match is obtained by recomputing a domain-separated SHA-256 fingerprint of the
+released key and comparing it to the stored fingerprint, so the reported value
+is a measurement rather than a restatement of an intention. The fingerprint is
+internal to the escrow and is not published in the mission brief.
 
 **Key derivation.** The escrowed key is derived from the mission seed at import
 time rather than written down as a literal, so there is exactly one place the

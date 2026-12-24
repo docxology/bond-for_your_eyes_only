@@ -34,11 +34,11 @@ from for_your_eyes_only.key_escrow import PRIME, mod_inverse
 
 __all__ = [
     "ERASURE_PRIME",
-    "ErasureCode",
     "ChecksumMismatchError",
+    "ErasureCode",
+    "data_checksum",
     "encode_erasure",
     "recover_erasure",
-    "data_checksum",
 ]
 
 #: Field modulus for the erasure code (reuses the escrow's Mersenne prime).
@@ -77,7 +77,9 @@ def _power(base: int, exponent: int, prime: int) -> int:
     return pow(base, exponent, prime)
 
 
-def _poly_eval(points: tuple[int, ...], coeffs: tuple[int, ...], prime: int) -> tuple[int, ...]:
+def _poly_eval(
+    points: tuple[int, ...], coeffs: tuple[int, ...], prime: int
+) -> tuple[int, ...]:
     """Evaluate ``P(x) = sum c_j x^j`` at each evaluation point, in GF(p)."""
     values: list[int] = []
     for x in points:
@@ -88,7 +90,9 @@ def _poly_eval(points: tuple[int, ...], coeffs: tuple[int, ...], prime: int) -> 
     return tuple(values)
 
 
-def _vandermonde_solve(rows: list[tuple[int, ...]], rhs: list[int], k: int, prime: int) -> tuple[int, ...]:
+def _vandermonde_solve(
+    rows: list[tuple[int, ...]], rhs: list[int], k: int, prime: int
+) -> tuple[int, ...]:
     """Solve ``rows * coeffs = rhs`` over GF(p) by Gaussian elimination.
 
     ``rows[i]`` is ``[1, x_i, x_i^2, ..., x_i^{k-1}]``; the solution is the
@@ -209,7 +213,9 @@ def recover_erasure(
         expected = None
 
     if len(code_symbols) < code.data_symbols:
-        raise ValueError(f"need at least {code.data_symbols} code symbols, got {len(code_symbols)}")
+        raise ValueError(
+            f"need at least {code.data_symbols} code symbols, got {len(code_symbols)}"
+        )
 
     points = code.points()
     k = code.data_symbols
@@ -218,11 +224,15 @@ def recover_erasure(
     else:
         chosen = tuple(indices)
         if len(chosen) != k:
-            raise ValueError(f"need exactly {k} surviving fragment indices, got {len(chosen)}")
+            raise ValueError(
+                f"need exactly {k} surviving fragment indices, got {len(chosen)}"
+            )
         if len(set(chosen)) != k:
             raise ValueError("surviving fragment indices must be distinct")
         if any(not (0 <= i < len(code_symbols)) for i in chosen):
-            raise ValueError(f"fragment index out of range for {len(code_symbols)} code symbols")
+            raise ValueError(
+                f"fragment index out of range for {len(code_symbols)} code symbols"
+            )
 
     rows: list[tuple[int, ...]] = []
     rhs: list[int] = []

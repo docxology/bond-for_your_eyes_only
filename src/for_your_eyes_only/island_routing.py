@@ -33,8 +33,8 @@ from __future__ import annotations
 
 import heapq
 import math
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Callable
 
 __all__ = [
     "Edge",
@@ -195,7 +195,9 @@ def plan_route(
         A :class:`RoutePlan` with the ordered path and costs.
     """
     if origin not in graph.nodes or destination not in graph.nodes:
-        raise KeyError(f"unknown island node: origin={origin!r} destination={destination!r}")
+        raise KeyError(
+            f"unknown island node: origin={origin!r} destination={destination!r}"
+        )
     cost_fn = make_route_cost(risk_weight=risk_weight)
     h = _heuristic(graph, destination) if use_astar else (lambda _node: 0.0)
 
@@ -205,7 +207,7 @@ def plan_route(
     visited: set[str] = set()
 
     while frontier:
-        _f, current_cost, node = heapq.heappop(frontier)
+        _f, _current_cost, node = heapq.heappop(frontier)
         if node in visited:
             continue
         if node == destination:
@@ -217,7 +219,10 @@ def plan_route(
             if new_cost < dist.get(edge.destination, math.inf):
                 dist[edge.destination] = new_cost
                 prev[edge.destination] = node
-                heapq.heappush(frontier, (new_cost + h(edge.destination), new_cost, edge.destination))
+                heapq.heappush(
+                    frontier,
+                    (new_cost + h(edge.destination), new_cost, edge.destination),
+                )
 
     if destination not in dist:
         raise ValueError(f"no route from {origin!r} to {destination!r}")
@@ -229,8 +234,12 @@ def plan_route(
         path.append(cur)
     path.reverse()
 
-    total_distance = sum(edge_distance(graph, path[i], path[i + 1]) for i in range(len(path) - 1))
-    return RoutePlan(path=tuple(path), total_cost=dist[destination], distance_nm=total_distance)
+    total_distance = sum(
+        edge_distance(graph, path[i], path[i + 1]) for i in range(len(path) - 1)
+    )
+    return RoutePlan(
+        path=tuple(path), total_cost=dist[destination], distance_nm=total_distance
+    )
 
 
 def edge_distance(graph: IslandGraph, a: str, b: str) -> float:

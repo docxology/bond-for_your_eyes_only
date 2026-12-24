@@ -13,9 +13,10 @@ on real mathematics:
   constant term ``s`` and hand each custodian one point ``(x_i, y_i)``. Any
   ``k`` of the ``n`` points reconstruct ``s`` by Lagrange interpolation, while
   fewer than ``k`` points give no information about the key.
-* **Share commitment** — each share is committed as ``g^{y_i} mod p`` (where
-  ``g`` is a primitive root) so any party can *verify* a share was not
-  tampered with during custody without needing the secret.
+* **Share commitment** — each share is committed as ``g^{H(x_i, y_i)} mod p``
+  (where ``g`` is a primitive root and ``H`` is a domain-separated SHA-256
+  digest) so any party can *verify* a share was not tampered with during
+  custody without needing the secret.
 * **Custody chain** — a hash-chained ledger of handoffs. Each transfer records
   ``(index, from, to, prev_hash)`` and the whole chain is bound together via
   SHA-256, so custody is auditable and append-only.
@@ -30,8 +31,8 @@ from __future__ import annotations
 
 import hashlib
 import random
+from collections.abc import Sequence
 from dataclasses import dataclass, field
-from typing import Sequence
 
 __all__ = [
     "KEY_BOUND",
@@ -46,6 +47,8 @@ __all__ = [
     "custody_chain_hash",
     "custody_chain_is_consistent",
     "generate_custody_transfer",
+    "is_primitive_root",
+    "key_fingerprint",
     "mod_inverse",
     "recover_key",
     "release_key",
@@ -56,12 +59,20 @@ __all__ = [
 #: A 61-bit Mersenne prime; large enough for our key space and convenient for
 #: deterministic modular arithmetic. Fixed so outputs are reproducible.
 PRIME = 2**61 - 1
-#: A primitive root modulo ``PRIME`` (used for share commitments).
-PRIMITIVE_ROOT = 2
+#: A verified primitive root modulo ``PRIME`` (order ``PRIME - 1``). The
+#: multiplicative order is checked by :func:`is_primitive_root` in the tests.
+PRIMITIVE_ROOT = 37
 
-#: Exclusive upper bound for a synthesised ATAC key. Callers deriving a key
-#: from a seed draw from ``[1, KEY_BOUND)`` so keys stay well inside the field.
-KEY_BOUND = 2**32
+#: Exclusive upper bound for a synthesised ATAC key. It covers the whole
+#: multiplicative field ``[1, PRIME)`` so the key space is not confined to a
+#: small brute-forceable range.
+KEY_BOUND = PRIME
+
+#: Domain separator for share commitments, so a digest cannot be replayed
+#: across protocols or share formats.
+COMMITMENT_DOMAIN = "atac-share-commitment-v1"
+#: Domain separator for the key fingerprint used to confirm a release.
+FINGERPRINT_DOMAIN = "atac-key-fingerprint-v1"
 
 
 class EscrowError(ValueError):
@@ -108,11 +119,17 @@ class EscrowState:
 
     def __post_init__(self) -> None:
         if self.threshold < 2:
-            raise ValueError("EscrowState.threshold must be >= 2 (a single custodian cannot be a quorum)")
+            raise ValueError(
+                "EscrowState.threshold must be >= 2 (a single custodian cannot be a quorum)"
+            )
         if not (self.threshold <= self.num_shares <= len(self.shares)):
-            raise ValueError("EscrowState.threshold/num_shares inconsistent with shares")
+            raise ValueError(
+                "EscrowState.threshold/num_shares inconsistent with shares"
+            )
         if not (self.threshold <= len(self.commitments)):
-            raise ValueError("EscrowState.commitments must cover at least threshold shares")
+            raise ValueError(
+                "EscrowState.commitments must cover at least threshold shares"
+            )
 
 
 # --------------------------------------------------------------------------- #
@@ -143,6 +160,43 @@ def mod_inverse(a: int, p: int) -> int:
 
 def _mod_pow(base: int, exp: int, p: int) -> int:
     return pow(base, exp, p)
+
+
+def _prime_factors(n: int) -> tuple[int, ...]:
+    """Return the distinct prime factors of ``n``."""
+    factors: list[int] = []
+    divisor = 2
+    while divisor * divisor <= n:
+        if n % divisor == 0:
+            factors.append(divisor)
+            while n % divisor == 0:
+                n //= divisor
+        divisor += 1
+    if n > 1:
+        factors.append(n)
+    return tuple(factors)
+
+
+def is_primitive_root(g: int, p: int = PRIME) -> bool:
+    """Return whether ``g`` generates the multiplicative group modulo ``p``.
+
+    A generator has order ``p - 1`` exactly when ``g^((p-1)/q) != 1`` for
+    every distinct prime factor ``q`` of ``p - 1``.
+    """
+    if p < 3 or g <= 0 or g % p == 0:
+        return False
+    return all(pow(g, (p - 1) // q, p) != 1 for q in _prime_factors(p - 1))
+
+
+def key_fingerprint(key: int) -> str:
+    """Return the domain-separated SHA-256 fingerprint binding ``key``.
+
+    The fingerprint is used internally to confirm a released key against the
+    escrow. It is deliberately not published in the mission brief: an
+    unsalted digest of a small key space would be an offline verifier.
+    """
+    payload = f"{FINGERPRINT_DOMAIN}|{key}".encode()
+    return hashlib.sha256(payload).hexdigest()
 
 
 def _lagrange_interpolate(points: Sequence[tuple[int, int]], x: int, p: int) -> int:
@@ -200,7 +254,9 @@ def split_key(
     if not (0 < key < prime):
         raise EscrowError(f"key must be in (0, {prime})")
     if not (2 <= threshold <= num_shares):
-        raise EscrowError(f"need 2 <= threshold({threshold}) <= num_shares({num_shares})")
+        raise EscrowError(
+            f"need 2 <= threshold({threshold}) <= num_shares({num_shares})"
+        )
     rng = random.Random(seed)
     # polynomial coefficients: a_0 = key, a_1..a_{k-1} random in GF(p)
     coeffs = [key % prime] + [rng.randrange(1, prime) for _ in range(threshold - 1)]
@@ -218,16 +274,20 @@ def split_key(
     return tuple(shares)
 
 
-def commit_share(share: tuple[int, int], *, prime: int = PRIME, g: int = PRIMITIVE_ROOT) -> int:
-    """Return the public commitment ``g^{y} mod p`` for a share ``(x, y)``.
+def commit_share(
+    share: tuple[int, int], *, prime: int = PRIME, g: int = PRIMITIVE_ROOT
+) -> int:
+    """Return a public commitment binding the full share ``(x, y)``.
 
-    Committing stops custody tampering: a party holding a claimed share can be
-    checked against the commitment without revealing anything beyond the
-    share itself, and the escrow's fingerprint cannot be inferred from
-    commitments alone.
+    The commitment is ``g^{H(x, y)} mod p`` where ``H`` is a domain-separated
+    SHA-256 digest reduced modulo ``p - 1``. Binding both coordinates means
+    neither ``x`` nor ``y`` can be altered without invalidating the
+    commitment, and the primitive root gives the exponent map full order.
     """
-    _x, y = share
-    return _mod_pow(g, y, prime)
+    x, y = share
+    digest = hashlib.sha256(f"{COMMITMENT_DOMAIN}|{x}|{y}".encode()).digest()
+    exponent = int.from_bytes(digest, "big") % (prime - 1)
+    return _mod_pow(g, exponent, prime)
 
 
 def verify_share(
@@ -237,7 +297,7 @@ def verify_share(
     prime: int = PRIME,
     g: int = PRIMITIVE_ROOT,
 ) -> bool:
-    """Return True when ``g^{y} mod p == commitment`` (share is authentic)."""
+    """Return True when the commitment binds this exact share ``(x, y)``."""
     return commit_share(share, prime=prime, g=g) == commitment
 
 
@@ -257,7 +317,9 @@ def recover_key(
 # --------------------------------------------------------------------------- #
 
 
-def custody_chain_hash(prev_hash: str, index: int, from_holder: str, to_holder: str) -> str:
+def custody_chain_hash(
+    prev_hash: str, index: int, from_holder: str, to_holder: str
+) -> str:
     """Return the SHA-256 chain commitment for a custody transfer."""
     payload = f"{prev_hash}|{index}|{from_holder}|{to_holder}"
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
@@ -353,10 +415,12 @@ def create_escrow(
         the custody chain.
     """
     if len(custodian_labels) != num_shares:
-        raise EscrowError(f"need {num_shares} custodian labels, got {len(custodian_labels)}")
+        raise EscrowError(
+            f"need {num_shares} custodian labels, got {len(custodian_labels)}"
+        )
     shares = split_key(key, threshold, num_shares, prime=prime, seed=seed)
     commitments = tuple(commit_share(share, prime=prime) for share in shares)
-    fingerprint = hashlib.sha256(str(key).encode("utf-8")).hexdigest()
+    fingerprint = key_fingerprint(key)
     return EscrowState(
         key_fingerprint=fingerprint,
         threshold=threshold,
@@ -387,16 +451,20 @@ def release_key(
         The reconstructed key, confirmed to match the escrow fingerprint.
     """
     if len(share_indices) < escrow.threshold:
-        raise EscrowError(f"release needs a quorum of {escrow.threshold} shares, got {len(share_indices)}")
+        raise EscrowError(
+            f"release needs a quorum of {escrow.threshold} shares, got {len(share_indices)}"
+        )
     chosen: list[tuple[int, int]] = []
     for idx in share_indices:
         if not (0 <= idx < len(escrow.shares)):
             raise EscrowError(f"share index {idx} out of range")
         share = escrow.shares[idx]
-        if verify and not verify_share(share, escrow.commitments[idx], prime=escrow.prime):
+        if verify and not verify_share(
+            share, escrow.commitments[idx], prime=escrow.prime
+        ):
             raise EscrowError(f"share {idx} failed verification (tampered in custody)")
         chosen.append(share)
     key = recover_key(chosen, prime=escrow.prime)
-    if hashlib.sha256(str(key).encode("utf-8")).hexdigest() != escrow.key_fingerprint:
+    if key_fingerprint(key) != escrow.key_fingerprint:
         raise EscrowError("reconstructed key does not match the escrowed fingerprint")
     return key
