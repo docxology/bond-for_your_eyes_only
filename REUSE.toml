@@ -1,0 +1,22 @@
+version = 1
+
+[[annotations]]
+path = [
+  "src/**",
+  "tests/**",
+  "scripts/**",
+  "docs/**",
+  "vendor/**",
+  ".github/**",
+  "*.md",
+  "*.cff",
+  "*.toml",
+  "*.yaml",
+  "*.yml",
+  "*.json",
+  "run.sh",
+  "uv.lock",
+]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Active Inference Institute"
+SPDX-License-Identifier = "MIT"

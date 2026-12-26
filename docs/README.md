@@ -54,3 +54,5 @@ The package was forked from the template repository's
 explains the layout conventions (pure `src/`, thin `scripts/`, tokenised
 manuscript, per-project coverage gate) but no exemplar content remains — the
 domain modules, tests, and manuscript are all ATAC-specific.
+
+- [API reference](api/README.md) — generated package and MissionProvider module index in [api/index.md](api/index.md).
