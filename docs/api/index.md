@@ -1,4 +1,4 @@
-# API index — compliance-bond-for_your_eyes_only
+# API index — bond-for_your_eyes_only
 
 Generated-by-hand starting point; refine with the repository's real public API.
 

@@ -1,4 +1,4 @@
-# Verification — compliance-bond-for_your_eyes_only
+# Verification — bond-for_your_eyes_only
 
 Run these checks from a clean checkout:
 

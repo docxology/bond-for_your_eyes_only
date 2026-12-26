@@ -1,4 +1,4 @@
-# Documentation index — compliance-bond-for_your_eyes_only
+# Documentation index — bond-for_your_eyes_only
 
 | Document | Purpose |
 | --- | --- |
