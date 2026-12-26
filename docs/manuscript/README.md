@@ -79,3 +79,11 @@ pandoc --pdf-engine=xelatex \
 To resolve in-text citations as well, add `--citeproc
 --bibliography=../../docs/manuscript/references.bib`; Pandoc then appends its
 own bibliography after the hand-written `99_references.md` section.
+
+## Resolved compliance copies
+
+The `resolved/` directory holds the token-hydrated copies of every numbered section
+(regenerated from `docs/manuscript/[0-9]*.md` by `for_your_eyes_only.manuscript_variables.resolve_manuscript_tree`, run via `scripts/z_generate_manuscript_variables.py`). The docxology
+public-repository standard check reads the `files:` entries in `config.yaml`, which
+point at these resolved, placeholder-free copies; the root `NN_*.md` files remain
+the authoritative `{{TOKEN}}` templates.

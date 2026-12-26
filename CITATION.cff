@@ -20,3 +20,6 @@ message: If you use this software, please cite it using the metadata from this f
 title: "For Your Eyes Only: ATAC — Special-Agent Mission Software"
 type: software
 version: 0.1.0
+
+repository-code: https://github.com/docxology/bond-for_your_eyes_only
+url: https://github.com/docxology/bond-for_your_eyes_only
