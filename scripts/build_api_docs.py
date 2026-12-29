@@ -21,7 +21,7 @@ SKIP_PARTS = {
 }
 
 
-def summary(node: ast.AST) -> str:
+def summary(node: ast.Module) -> str:
     doc = ast.get_docstring(node) or ""
     return doc.splitlines()[0].strip() if doc else ""
 
@@ -101,7 +101,9 @@ def render() -> str:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--write", action="store_true", help="write docs/api/index.md")
-    parser.add_argument("--check", action="store_true", help="verify docs/api/index.md is current")
+    parser.add_argument(
+        "--check", action="store_true", help="verify docs/api/index.md is current"
+    )
     args = parser.parse_args(argv)
     text = render()
     if args.write or not args.check:
