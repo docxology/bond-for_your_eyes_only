@@ -31,9 +31,9 @@ worktree resolves locally with no sibling checkout.
 
 ## Rules
 
-- **Zero mocks.** No `MagicMock`, `unittest.mock` or `mocker.patch` anywhere in this directory; the
-  repository's own check is `rg -n "MagicMock|unittest\.mock|mocker\.patch" tests/` (run at `0f81318`
-  on 2026-11-03, no match). Where a failure path needs driving, use a real injectable seam.
+- **Zero mocks.** Use real data and computations throughout this directory. Exercise failure
+  paths with real, injectable dependencies. Run the no-mock search in the
+  [root verification checklist](../AGENTS.md#verification-checklist) and confirm it finds no matches.
 - **The coverage floor is a gate, not a target**: `--cov-fail-under=90` on `src/`, line and branch,
   with zero failures and zero skips expected.
 - **Determinism**: one fixed seed, `mission.MISSION_SEED` in `src/for_your_eyes_only/mission.py`, no
