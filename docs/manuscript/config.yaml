@@ -6,7 +6,7 @@
 paper:
   title: "For Your Eyes Only: ATAC — Special-Agent Mission Software"
   subtitle: "Targeting-Communicator Escrow, Underwater Retrieval, and Greek-Island Insertion Routing"
-  version: "0.1.0"
+  version: "2026.12.30"
   date: "2026-08-04"
 
 authors:
@@ -17,6 +17,8 @@ authors:
     corresponding: true
 
 publication:
+  release_status: "unreleased"
+  intended_version: "2026.12.30"
   journal: "PROJECT BOND Mission Software Series"
   year: "2026"
 

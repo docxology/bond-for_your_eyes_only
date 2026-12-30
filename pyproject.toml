@@ -7,7 +7,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "for_your_eyes_only"
-version = "0.1.0"
+version = "2026.12.30"
 license = {text = "MIT"}
 description = "ATAC: targeting-communicator escrow/recovery, underwater retrieval, Greek-island insertion routing"
 authors = [
@@ -20,6 +20,9 @@ dependencies = [
     "pyyaml>=6.0",
     "bond-api",
 ]
+
+[project.urls]
+Repository = "https://github.com/docxology/bond-for_your_eyes_only"
 
 [project.optional-dependencies]
 dev = [

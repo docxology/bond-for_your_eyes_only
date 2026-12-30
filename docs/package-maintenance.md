@@ -1,6 +1,6 @@
 # Maintain the for_your_eyes_only package
 
-The distribution at this revision is `for_your_eyes_only` 0.1.0, with
+The distribution at this revision is `for_your_eyes_only` 2026.12.30, with
 Python compatibility `>=3.11`. This checkout selects Python 3.15 in [`.python-version`](../.python-version).
 [Project metadata](../pyproject.toml) declares the package and compatibility.
 [The lockfile](../uv.lock) records resolved dependency versions and sources.

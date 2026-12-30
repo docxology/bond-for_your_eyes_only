@@ -123,3 +123,8 @@ that passed.
 - `src/for_your_eyes_only/acoustic_link.py` — underwater acoustic link budget.
 - `src/for_your_eyes_only/mission.py` — frozen-protocol provider, gadgets, canonical scenario.
 - `docs/manuscript/config.yaml` — paper metadata plus the checked mission mirror.
+
+## Repository safeguards
+
+Never commit secrets, force-push branches, move tags, bypass failing gates
+or hand-edit generated artifacts. Regenerate outputs with the documented scripts.

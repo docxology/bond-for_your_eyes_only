@@ -60,7 +60,7 @@ the target is reachable within the operational envelope
 (True). The depth-time profile is shown in
 Figure [@fig:dive_profile].
 
-![ATAC underwater retrieval dive profile](../figures/dive_profile.png){#fig:dive_profile}
+![ATAC underwater retrieval dive profile](../../../output/figures/dive_profile.png){#fig:dive_profile}
 
 ## Island insertion routing
 
@@ -75,7 +75,7 @@ The risk term is exercised as a mechanism on a purpose-built two-option graph
 in the test suite, not here. The Ionian graph and planned route are shown in
 Figure [@fig:island_graph].
 
-![ATAC Ionian insertion route](../figures/island_graph.png){#fig:island_graph}
+![ATAC Ionian insertion route](../../../output/figures/island_graph.png){#fig:island_graph}
 
 ## Targeting solution
 
@@ -86,7 +86,7 @@ s, a lead angle of 9.89° and a weapon course of
 reports the closest-approach distance (0.0 m). The
 intercept geometry is shown in Figure [@fig:targeting_geometry].
 
-![ATAC targeting intercept geometry](../figures/targeting_geometry.png){#fig:targeting_geometry}
+![ATAC targeting intercept geometry](../../../output/figures/targeting_geometry.png){#fig:targeting_geometry}
 
 ## Acoustic link budget
 
@@ -98,4 +98,4 @@ maximum acoustic range of 18553 m. Because the operating
 range sits inside that maximum, the uplink is not run at the edge of its
 budget. The SNR-vs-range curve is shown in Figure [@fig:acoustic_link].
 
-![ATAC underwater acoustic link budget](../figures/acoustic_link.png){#fig:acoustic_link}
+![ATAC underwater acoustic link budget](../../../output/figures/acoustic_link.png){#fig:acoustic_link}

@@ -116,13 +116,16 @@ def test_figure_labels_match_the_rendered_png_set():
 
     prose = _prose()
     labels = {label.removeprefix("fig:") for label in _FIG_DEF_RE.findall(prose)}
-    images = set(re.findall(r"!\[[^\]]*\]\(([a-z0-9_]+\.png)\)", prose))
-    assert {f"{label}.png" for label in labels} == images
+    targets = re.findall(r"!\[[^\]]*\]\(([^)]+)\)", prose)
+    assert len(targets) == len(labels)
+    assert set(targets) == {f"../../output/figures/{label}.png" for label in labels}
+    images = {Path(target).name for target in targets}
 
     rendered = {
         p.name
         for p in figures.render_all(figure_dir=PACKAGE_ROOT / "output" / "figures")
     }
+    assert images == rendered
     missing = images - rendered
     assert missing == set(), (
         f"referenced figures no generator writes: {sorted(missing)}"
@@ -139,7 +142,7 @@ def test_the_brace_style_detector_actually_matches(bad):
 def test_resolved_manuscript_figure_links_point_at_rendered_pngs(tmp_path):
     """#21: every image link in the resolved tree resolves to a real PNG.
 
-    ``resolve_manuscript_tree`` rewrites bare filenames to
+    ``resolve_manuscript_tree`` rebases generated paths to
     ``../figures/<name>.png`` so Pandoc — which resolves relative to the input
     document — finds the figures rendered beside ``output/manuscript/``.
     """

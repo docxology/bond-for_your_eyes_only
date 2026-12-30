@@ -25,7 +25,7 @@ frozen protocol and registers the suite's gadgets with the
 
 from __future__ import annotations
 
-__version__ = "0.1.0"
+__version__ = "2026.12.30"
 
 from for_your_eyes_only import (
     acoustic_link,

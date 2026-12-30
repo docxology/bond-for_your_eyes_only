@@ -27,6 +27,8 @@ def main(argv: list[str] | None = None) -> int:
     args = list(argv if argv is not None else sys.argv[1:])
     allow_draft = "--allow-draft" in args
     require_outputs = not allow_draft
+    if "--refresh-resolved" in args and (allow_draft or "--output-root" in args):
+        raise SystemExit("--refresh-resolved requires the strict default build")
     output_root = _PACKAGE_ROOT / "output"
     if "--output-root" in args:
         output_root = Path(args[args.index("--output-root") + 1]).resolve()
@@ -42,6 +44,12 @@ def main(argv: list[str] | None = None) -> int:
     manuscript_variables.resolve_manuscript_tree(
         variables, strict=True, output_dir=output_root / "manuscript"
     )
+    if "--refresh-resolved" in args:
+        manuscript_variables.resolve_manuscript_tree(
+            variables,
+            strict=True,
+            output_dir=_PACKAGE_ROOT / "docs/manuscript/resolved",
+        )
     rendered = figures.render_all(figure_dir=output_root / "figures")
     print(f"wrote {len(variables)} tokens -> {out_dir / 'manuscript_variables.json'}")
     print(f"figure paths: {[str(p) for p in rendered]}")

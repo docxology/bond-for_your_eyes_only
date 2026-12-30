@@ -82,7 +82,7 @@ ATAC_MISSION = "ATAC"
 #: Filename-relevant slug for docs/manuscript/provenance identity.
 SLUG = "for_your_eyes_only"
 
-_PACKAGE_VERSION = "0.1.0"
+_PACKAGE_VERSION = "2026.12.30"
 #: Deterministic seed for the whole mission (fixed, no untracked randomness).
 MISSION_SEED = 7
 #: Escrow quorum: 2 of 3 custodians may release the ATAC key.
