@@ -17,7 +17,7 @@ to the wreck site (route corfu -> paxi -> lefkada -> ithaca -> wreck_site); and 
 
 * Python version: 3.15.2
 * Mission package: for_your_eyes_only (ATAC), version
-  0.1.0
+  2026.12.30
 * Title: For Your Eyes Only: ATAC — Special-Agent Mission Software
 * Keywords (9): key escrow and recovery, Shamir secret sharing, erasure coding, underwater retrieval planning, decompression modelling, island routing, fire-control targeting, underwater acoustic link budget, deterministic mission software
 * Source date (deterministic build stamp, not the time of rendering):

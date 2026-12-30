@@ -126,7 +126,7 @@ uv run python scripts/00_preflight.py            # is the mission itself intact?
 
 - [ ] All three gates run, and you read the output
 - [ ] Coverage at or above 90% on `src/`, zero failures, zero skips
-- [ ] `rg -n "template_code_project" . --glob '!uv.lock' --glob '!.git/**'` —
+- [ ] `rg -n "template[_]code_project" . --glob '!uv.lock' --glob '!.git/**'` —
       only lineage-explaining prose in docs may match
 - [ ] `rg -n "MagicMock|unittest\.mock|mocker\.patch" tests/` — no matches
 - [ ] `git status` clean after committing

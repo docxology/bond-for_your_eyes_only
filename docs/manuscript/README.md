@@ -83,7 +83,11 @@ own bibliography after the hand-written `99_references.md` section.
 ## Resolved compliance copies
 
 The `resolved/` directory holds the token-hydrated copies of every numbered section
-(regenerated from `docs/manuscript/[0-9]*.md` by `for_your_eyes_only.manuscript_variables.resolve_manuscript_tree`, run via `scripts/z_generate_manuscript_variables.py`). The docxology
+(regenerated from `docs/manuscript/[0-9]*.md` by `for_your_eyes_only.manuscript_variables.resolve_manuscript_tree`, run via `uv run python scripts/z_generate_manuscript_variables.py --refresh-resolved`). The docxology
 public-repository standard check reads the `files:` entries in `config.yaml`, which
 point at these resolved, placeholder-free copies; the root `NN_*.md` files remain
 the authoritative `{{TOKEN}}` templates.
+
+The normal build leaves those tracked copies alone. Figure paths in the
+source and compliance copies refer to the generated `output/figures/`
+directory. Run the strict build before opening either copy locally.

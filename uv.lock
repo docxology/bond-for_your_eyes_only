@@ -321,7 +321,7 @@ wheels = [
 
 [[package]]
 name = "for-your-eyes-only"
-version = "0.1.0"
+version = "2026.12.30"
 source = { editable = "." }
 dependencies = [
     { name = "bond-api" },

@@ -45,10 +45,10 @@ form in the sections *and* in this guide.
 ```markdown
 The depth-time profile is shown in Figure [@fig:dive_profile].
 
-![ATAC underwater retrieval dive profile](dive_profile.png){#fig:dive_profile}
+![ATAC underwater retrieval dive profile](../../output/figures/dive_profile.png){#fig:dive_profile}
 ```
 
-Source sections use bare filenames. `resolve_manuscript_tree` rewrites them to
+Source sections point to `../../output/figures/<name>.png`. `resolve_manuscript_tree` rewrites them to
 `../figures/<name>.png` in `output/manuscript/`, so the resolved tree next to
 `output/figures/` is self-contained and Pandoc resolves every image relative to
 its own input document.
